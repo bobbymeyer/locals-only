@@ -1,0 +1,2 @@
+music	data/music/round_clear.ogg 0
+animation	data/scenes/ending.gif 0 0

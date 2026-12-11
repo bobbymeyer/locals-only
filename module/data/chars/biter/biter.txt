@@ -1,0 +1,29 @@
+name	Biter
+health	10
+speed	8
+type	enemy
+shadow	1
+aggression	100
+
+anim idle
+	loop	1
+	delay	12
+	offset	16 60
+	bbox	4 4 24 56
+	frame	data/chars/biter/idle1.gif
+
+anim walk
+	loop	1
+	delay	8
+	offset	16 60
+	bbox	4 4 24 56
+	frame	data/chars/biter/idle1.gif
+
+anim attack1
+	loop	0
+	delay	6
+	offset	16 60
+	bbox	4 4 24 56
+	attack	14 8 30 40 100
+	frame	data/chars/biter/idle1.gif
+	frame	data/chars/biter/idle1.gif

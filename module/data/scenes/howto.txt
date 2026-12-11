@@ -1,0 +1,1 @@
+animation	data/scenes/howto.gif 0 0

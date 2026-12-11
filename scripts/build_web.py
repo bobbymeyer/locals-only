@@ -13,14 +13,15 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 TITLE = "Locals Only"
 
-def gif(im, path):
+def gif(im, path, duration=None):
     path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(path, "GIF", optimize=False, transparency=0)  # optimize=False keeps palette indices
+    kw = {"duration": duration} if duration else {}   # a single-frame GIF with no duration flashes for one frame
+    im.save(path, "GIF", optimize=False, transparency=0, **kw)  # optimize=False keeps palette indices
 
 # One shared palette for every sprite and plate (OpenBOR's 8-bit screen takes its palette from the level art).
-# idx: 0 transparent, 1 sky, 2 sky low, 3 wall, 4 floor, 5 window, 6 hero, 7 dummy, 8 boss, 9 dark, 10 white
+# idx: 0 transparent, 1 sky, 2 sky low, 3 wall, 4 floor, 5 window, 6 Sterling, 7 dummy, 8 boss, 9 dark, 10 white, 11 Juniper, 12 biter
 PAL = [(0, 0, 0), (90, 160, 220), (120, 190, 240), (120, 100, 80), (70, 70, 80), (255, 255, 255),
-       (255, 0, 255), (0, 200, 0), (255, 140, 0), (30, 30, 30), (255, 255, 255)]
+       (255, 0, 255), (0, 200, 0), (255, 140, 0), (30, 30, 30), (255, 255, 255), (0, 200, 200), (200, 40, 40)]
 def new_p(size):
     im = Image.new("P", size, 0)
     im.putpalette([c for rgb in PAL for c in rgb] + [0, 0, 0] * (256 - len(PAL)))
@@ -49,6 +50,24 @@ def font_sheet():
                 px[xx, yy] = 1 if px[xx, yy] > 100 else 0
     return im
 
+# Placeholder flow cards (320x240, shared palette). Text is final copy; art is replaced in phase 7b polish if time allows.
+# name: (ground palette index, lines). Each card has its own ground colour so scripts/check_flow.mjs can tell them apart.
+SCENES = {
+    "splash": (9, ["LOCALS ONLY", "", "A gag brawler. Two tourists. One avenue.", "", "(original game, made with OpenBOR)", "", "Press Enter."]),
+    "street": (3, ["OJAI AVENUE", "", "Weekend getaway. Parking is a rumor."]),
+    "ending": (11, ["WEEKEND OVER", "", "Sterling and Juniper drive back to LA.", "Nobody tells them about the 101."]),
+    "gameover": (12, ["GAME OVER", "", "The locals win this one.", "Press Enter."]),
+    "howto": (9, ["CONTROLS", "", "Arrows: move", "A: punch   S: kick", "D: jump   F: special", "Enter: start / pause", "", "Press Enter."]),
+}
+HOLD_CARDS = ("splash", "howto", "gameover")   # wait for a key; the others time out after 3 s
+def card(ground, lines):
+    im = new_p((320, 240)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 319, 239], fill=ground)
+    f = ImageFont.load_default(size=12)
+    for i, l in enumerate(lines):
+        d.text((160, 60 + i * 20), l, fill=10, font=f, anchor="mm")
+    return im
+
 def make_art(dst):
     s = dst / "data"
     for n in ("font", "font2", "font3", "font4", "font5", "font6", "font7", "font8"):
@@ -59,7 +78,9 @@ def make_art(dst):
         gif(sh, s / "sprites" / f"shadow{i}.gif")
     # hero: magenta block, 32x64 frames; boss: 64x96 orange; dummy: green
     for name, w, h, col, frames in (
-        ("hero", 32, 64, 6, ("idle1", "idle2", "walk1", "walk2", "walk3")),
+        ("sterling", 32, 64, 6, ("idle1", "idle2", "walk1", "walk2", "walk3")),
+        ("juniper", 32, 64, 11, ("idle1", "idle2", "walk1", "walk2", "walk3")),
+        ("biter", 32, 64, 12, ("idle1",)),
         ("dummy", 32, 64, 7, ("idle1",)),
         ("testboss", 64, 96, 8, ("idle1",)),
     ):
@@ -68,10 +89,15 @@ def make_art(dst):
             if fr.startswith("walk") or fr == "idle2":
                 ImageDraw.Draw(im).rectangle([2, h - 6 - (i % 3) * 2, w - 3, h - 1], fill=9)
             gif(im, s / "chars" / name / f"{fr}.gif")
-    for n, label in (("logo", "LOCALS ONLY"), ("titleb", "LOCALS ONLY"), ("title", "LOCALS ONLY (spike)"), ("select", "SELECT"), ("loading", "LOADING"),
+    for name, col in (("sterling", 10), ("juniper", 5)):   # white icons: the check tools look for the magenta fighter, so the HUD icon must not be magenta
+        im = new_p((32, 32)); ImageDraw.Draw(im).rectangle([0, 0, 31, 31], fill=col); gif(im, s / "chars" / name / "icon.gif")
+    for n, (ground, lines) in SCENES.items():
+        gif(card(ground, lines), s / "scenes" / f"{n}.gif", duration=60000 if n in HOLD_CARDS else 3000)
+    for n, label in (("logo", "LOCALS ONLY"), ("titleb", "LOCALS ONLY"), ("title", "LOCALS ONLY"), ("select", "SELECT"), ("loading", "LOADING"),
                      ("complete", "COMPLETE"), ("hiscore", "HI SCORES"), ("unlockbg", "")):
-        im = Image.new("P", (320, 240), 0); im.putpalette([20, 20, 40, 255, 255, 255] + [0, 0, 0] * 254)
-        ImageDraw.Draw(im).text((100, 110), label, fill=1, font=ImageFont.load_default(size=12))
+        # Light ground, dark text: the engine draws menu and select text dark, so a dark ground hides it (docs/engine-notes.md).
+        im = Image.new("P", (320, 240), 1); im.putpalette([0, 0, 0, 235, 225, 190, 20, 20, 40] + [0, 0, 0] * 253)
+        ImageDraw.Draw(im).text((160, 40), label, fill=2, font=ImageFont.load_default(size=16), anchor="mm")
         gif(im, s / "bgs" / f"{n}.gif")
     # background: sky gradient (bglayer) and a 640x240 street panel
     sky = new_p((320, 240))
@@ -94,7 +120,7 @@ def make_art(dst):
 
 LEVELS_DEBUG = """# DEBUG BUILD ONLY. Never shipped.
 set	Debug
-skipselect	Hero
+skipselect	Sterling
 file	data/levels/debug_boss.txt
 """
 DEBUG_LEVEL = """# Starts at the boss: spawns the boss at once, ends when it is down.
@@ -122,14 +148,80 @@ def install_audio(stage):
     (stage / "data" / "sounds").mkdir(parents=True, exist_ok=True)
     for cue, dst in MUSIC.items():
         shutil.copy(a / f"{cue}.ogg", stage / "data" / "music" / f"{dst}.ogg")
+    # Sound effects ship as .wav: this build's sample loader rejects .ogg ("sound_load_sample can't load sample"), only music takes .ogg.
     for cue in SFX:
-        shutil.copy(a / f"{cue}.ogg", stage / "data" / "sounds" / f"{cue}.ogg")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(a / f"{cue}.ogg"), "-ac", "1", "-ar", "44100", "-acodec", "pcm_s16le",
+                        str(stage / "data" / "sounds" / f"{cue}.wav")], check=True)
+
+FLOW_WIN = """# FLOW CHECK BUILD ONLY. One short panel, no enemies: the level ends at once, then the ending card plays.
+set	Flow
+lives	1
+credits	0
+file	data/levels/flow_win.txt
+scene	data/scenes/ending.txt
+"""
+FLOW_WIN_LEVEL = """bglayer	data/bgs/test/sky.gif	0.5 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
+panel	data/bgs/test/panel.gif
+order	a
+updatescript	data/scripts/flowwin.c
+music	data/music/ojai.ogg
+spawn1	40 200 0
+
+spawn	Dummy
+coords	260 200
+at	0
+"""
+FLOW_LOSE = """# FLOW CHECK BUILD ONLY. Weak hero, a biter on the first frame: the hero dies and game over plays.
+set	Flow
+lives	1
+credits	0
+file	data/levels/flow_lose.txt
+"""
+FLOW_LOSE_LEVEL = """bglayer	data/bgs/test/sky.gif	0.5 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
+panel	data/bgs/test/panel.gif
+order	a
+updatescript	data/scripts/card.c
+music	data/music/ojai.ogg
+spawn1	40 200 0
+
+spawn	Biter
+coords	70 200
+at	0
+"""
+
+FLOW_WIN_SCRIPT = """// FLOW CHECK BUILD ONLY. Shows the street card, then removes the Dummy ~10 s later so the level ends and the ending card can be reached.
+void main()
+{
+    int n = getlocalvar("n");
+    if (n == NULL())
+    {
+        playgif("data/scenes/street.gif", 0, 0, 0);
+        n = 0;
+    }
+    n++;
+    setlocalvar("n", n);
+    if (n == 600)
+    {
+        int i;
+        for (i = 0; i < openborvariant("ent_max"); i++)
+        {
+            void e = getentity(i);
+            if (getentityproperty(e, "exists") && getentityproperty(e, "type") == openborconstant("TYPE_ENEMY"))
+            {
+                killentity(e);
+            }
+        }
+    }
+}
+"""
 
 def build(debug):
-    out = ROOT / "build" / ("web-debug" if debug else "web")
+    variant = debug if isinstance(debug, str) else None
+    debug = debug is True
+    out = ROOT / "build" / (f"web-flow-{variant}" if variant else "web-debug" if debug else "web")
     if out.exists():
         shutil.rmtree(out)
-    stage = ROOT / "build" / ("stage-debug" if debug else "stage")
+    stage = ROOT / "build" / ("stage-debug" if debug else f"stage-flow-{variant}" if variant else "stage")
     if stage.exists():
         shutil.rmtree(stage)
     shutil.copytree(ROOT / "module" / "data", stage / "data")
@@ -138,8 +230,16 @@ def build(debug):
     if debug:
         (stage / "data" / "levels.txt").write_text(LEVELS_DEBUG)
         (stage / "data" / "levels" / "debug_boss.txt").write_text(DEBUG_LEVEL)
-        hero = stage / "data" / "chars" / "hero" / "hero.txt"
+        hero = stage / "data" / "chars" / "sterling" / "sterling.txt"
         hero.write_text(hero.read_text().replace("health\t100\n", "health\t100000\n"))
+    if variant:
+        (stage / "data" / "levels.txt").write_text(FLOW_WIN if variant == "win" else FLOW_LOSE)
+        (stage / "data" / "levels" / f"flow_{variant}.txt").write_text(FLOW_WIN_LEVEL if variant == "win" else FLOW_LOSE_LEVEL)
+        if variant == "win":
+            (stage / "data" / "scripts" / "flowwin.c").write_text(FLOW_WIN_SCRIPT)
+        if variant == "lose":
+            sp = stage / "data" / "chars" / "sterling" / "sterling.txt"
+            sp.write_text(sp.read_text().replace("health\t100\n", "health\t1\n"))
     (stage / "LICENSE.txt").write_text("Placeholder spike module for Locals Only. Original, generated by scripts/build_web.py.\nPowered by OpenBOR (BSD-3, see content/OPENBOR-LICENSE).\n")
     (out / "content").mkdir(parents=True)
     with zipfile.ZipFile(out / "content" / "game.zip", "w", zipfile.ZIP_DEFLATED) as z:
@@ -152,5 +252,5 @@ def build(debug):
     print("built", out)
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true")
-    build(ap.parse_args().debug)
+    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose"])
+    a = ap.parse_args(); build(a.flow or a.debug)

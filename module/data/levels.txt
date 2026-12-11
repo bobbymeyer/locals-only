@@ -1,4 +1,8 @@
-# Release set: blank test level.
-set	Spike
-skipselect	Hero
+# Release set. Flow: logo -> title -> select -> street card -> level -> ending card.
+maxplayers 1
+set	Locals Only
+lives	1
+credits	0
+z	168 224
 file	data/levels/test.txt
+scene	data/scenes/ending.txt

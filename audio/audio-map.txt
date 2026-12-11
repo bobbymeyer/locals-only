@@ -4,7 +4,8 @@
 # Tools: scripts/make_audio.py (original, this repo); vgm2wav from libvgm (render, see audio/LICENSES.md);
 # ffmpeg native Vorbis encoder (wav -> ogg, stereo 44.1 kHz).
 # Engine use: title = data/music/remix.ogg (menu music), ojai = Ojai Avenue level music,
-# Hooked in so far: title (menu), ojai (level), hit and special (hero test attacks); boss only in the debug level.
+# Effects ship as .wav in the game (the web build's sample loader rejects .ogg; converted from these files by scripts/build_web.py). Music stays .ogg.
+# Hooked in so far: title (menu), ojai (level), hit and special (fighter test attacks); boss only in the debug level.
 # Shipped but not yet hooked in (phase 6b/7 entities and level flow): whiff, grab, knockdown, round_start, round_clear, game_over.
 music/title | title.ogg | src/title.vgm | loops in game | 30.0s | scripts/make_audio.py + vgm2wav + ffmpeg
 music/ojai | ojai.ogg | src/ojai.vgm | loops in game | 34.3s | scripts/make_audio.py + vgm2wav + ffmpeg
