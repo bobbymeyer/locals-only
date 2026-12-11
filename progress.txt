@@ -113,3 +113,6 @@ Usage ~11% (cap 54, last read). No answered queue rows. init.sh fast ok. Sprite 
 
 == 2026-12-11 session 17 (worker) ==
 Usage ~11% (cap 54, last read). No answered queue rows. Sprite generation still running (pid 66443, ~21/186); nothing else unblocked. WAITING updated.
+
+== 2026-12-11 session 18 (worker) ==
+Usage ~11% (cap 54, last read). No answered queue rows. Sprite generation still running (pid 66443, ~22/186); nothing else unblocked. WAITING updated.
