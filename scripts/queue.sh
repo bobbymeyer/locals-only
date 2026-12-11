@@ -31,7 +31,7 @@ case "${1:-}" in
     fi
     ;;
   answered)
-    open_rows | grep 'answered:' | grep -v '<your answer>'
+    open_rows | awk -F'|' '{s=$(NF-1); gsub(/^ +| +$/,"",s); if (s ~ /^answered:/ && s !~ /<your answer>/) print}'
     ;;
   write-test)
     f="$VAULT_PROJECT/.write-test-$$"
