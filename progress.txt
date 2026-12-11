@@ -73,3 +73,8 @@ Usage 9% (cap 54). Acted on answered "Phase 3 image source": a visible installed
 Phase 3: scripts/capture_frames.mjs (route json -> frames + manifest), scripts/route_ojai_block.json, docs/capture-spec.md, scripts/check_capture.py. One-block test: 12 frames on E Ojai Ave from Montgomery St east, heading 0 (north side), fov 75, pitch 90, 1280x720, UI hidden by CSS, gaps 6-11 m vs 30 m footprint. Check passes. Frames live in git-ignored assets-src/frames/test-block.
 Note: capture opens a real Chrome window on the Studio. Test block is mostly Libbey Park frontage; the full route should use heading 0 or 180 depending on which side has the storefront arcade (choose in phase 4).
 Next: 4 (stitch, depends on 3) and 4b (bake-off, depends on 0b and 3).
+
+== 2026-12-11 session 9 (worker) phase 4 ==
+Usage 9% (cap 54, last read). No answered queue rows. init.sh fast ok.
+Phase 4: scripts/stitch_strip.py (multiband slit-scan) and scripts/check_stitch.py on the 12-frame test block -> assets-src/strips/test-block.png (4689x720). Automated seam check ok. Verifier: attempt 1 FAIL (hard sky/exposure banding, truncated vehicles) with simple feathering; attempt 2 PASS after per-row exposure match and multiband blending (minor ghosting on cars, sky tone steps, lane lines misaligned; fine since phase 5 repaints). Passes.
+Next: 4b (LoRA bake-off, needs 0b and 3, ComfyUI), then 5; 8 is also unblocked.

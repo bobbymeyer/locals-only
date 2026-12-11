@@ -18,3 +18,10 @@ Needs a logged-in-free session only; no API key, no token.
 Credit: frames are Google Street View screenshots used as private source material for stylization
 (per the concept); never shipped raw. Frames stay in git-ignored assets-src/frames/.
 Check: scripts/check_capture.py.
+
+## Stitch (phase 4)
+scripts/stitch_strip.py: slit-scan, one centred slice per frame, width = along-route distance to neighbours
+(20 m assumed facade range, ~41 px/m), window searched +-30 px to line up parallax, per-row-band exposure
+matching, multiband blend (240 px cross-fade for low frequencies, 16 px for edges). Check:
+scripts/check_stitch.py (seam step vs local step). Known: lane markings and parked cars don't line up across
+seams and sky tone steps; phase 5 stylizes and repaints sky and floor, so that is acceptable.
