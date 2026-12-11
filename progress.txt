@@ -37,3 +37,9 @@ Next: 0b (now unblocked), 1, 3, 5b.
 Usage 9% (cap 54). No answered queue rows. init.sh fast ok; check_spec.py still ok (phase 2).
 Phase 5b: Outfit Board exists in the vault (Sterling M1-M5, Juniper W1-W5, sprite-scale note) and the "Outfit keepers" entry is open in QUEUE.md. Check met; passes. Phase 6 uses keepers once answered, else best-guess outfits flagged in QUEUE.
 Next: 0b, 1, 3 (all unblocked).
+
+== 2026-12-11 session 3 (worker) phase 0b ==
+Usage 9% (cap 54). No answered queue rows. init.sh fast ok.
+Phase 0b: scripts/make_poseguides.py draws FK mannequin strips (fighter, surfer, runner, rancher, broker 128x128, officer + patrol-car block) at spec.json sizes into assets-src/poseguides/<rig>/<anim>.png + _mask.png, with manifest.json frame counts (40 strips). Pillow lives in .tools/venv (not committed). scripts/check_poseguides.py confirms every needed animation, strip size, non-empty silhouettes inside the frame, and assets-src/LICENSES.md (no outside assets; nothing from any game). assets-src/ is git-ignored by design. Passes.
+Notes for phase 6: enemy "grab" strip = grabbed pose; fighter "special" is the call-out pose; officer car is a plain sedan block (no brand).
+Next: 1 (engine spike), 3 (frame capture), 4b once 3 done.
