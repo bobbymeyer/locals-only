@@ -1,0 +1,50 @@
+# Build Locals Only and publish it to GitHub Pages on every push to main.
+#
+# Pages stays switched OFF until phase 8b: a Pages site is public even when the
+# repo is private. While it is off, the deploy job fails at configure-pages, and
+# the build job still proves the game builds. Turn Pages on (Settings -> Pages ->
+# Source: GitHub Actions) only after final QA and Bobby's yes in QUEUE.md.
+# bobbymeyer.com/locals-only/ is a Netlify proxy to this deploy.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Install ffmpeg if the runner lacks it
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: scripts/ci_build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
