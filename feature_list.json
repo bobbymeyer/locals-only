@@ -87,7 +87,7 @@
       "4b"
     ],
     "scope": "v1",
-    "passes": false
+    "passes": true
   },
   {
     "id": "phase-5b",

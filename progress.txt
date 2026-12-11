@@ -84,3 +84,8 @@ Usage 9% (cap 54, last read). No answered queue rows. init.sh fast ok.
 Phase 4b: scripts/bakeoff_lora.py runs Ojai frame f003 and the Sterling idle guide through base, L2 QPixel, L3 Sint, L4 PIXELATE at seed 20261211 (img2img, ~1 min per image). Results and ranking in docs/bakeoff.md; scripts/check_bakeoff.py passes. L1 not installed (queued), not tested. Top pick L2 (best plates and sprites); L3 second for plates, but chibi for sprites (verifier PASS, suggests base or L4 as sprite fallback). Queued "LoRA choice"; phase 5 proceeds with L2.
 Gotcha: a Bash background job is killed at 10 min and takes its python child with it; run long jobs with nohup (script caches finished images).
 Next: 5 (plate pipeline, needs 2, 4, 4b), 8 (deploy staging). 6 still waits on Outfit keepers.
+
+== 2026-12-11 session 11 (worker) phase 5 ==
+Usage 10% (cap 54). No answered queue rows. init.sh fast ok.
+Phase 5: new south-side arcade capture (the test block faced a park), stitched, then scripts/make_plates.py: 7 img2img tiles (L2 QPixel, seed 20261211), flat regenerated floor band, scripted sky/ridge bglayer, 31-colour shared palette + index 0, sky keyed. scripts/check_plates.py passes (size, palette, join steps). Verifier attempt 1 FAIL (ghosting from wide tile cross-fade, perspective floor, speckled sky key); fixes, attempt 2 PASS with minors (see docs/plates.md). Checkpoint 1 queued with images in the vault checkpoints folder. Passes.
+Next: 7 needs 6b (needs 6, which needs outfit keepers: open). 8 (deploy staging) is the only unblocked item; gh workflow scope is queued, local checks still doable. Tip: tile jobs run via nohup, ~100 s per tile.
