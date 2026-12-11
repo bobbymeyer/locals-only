@@ -1,0 +1,52 @@
+{
+  "_note": "Phase 2 target spec. Every entry has value + why. Values marked tune-in-phase-7 are starting guesses. No game's assets were downloaded or measured; figures come from general 16-bit hardware limits and OpenBOR docs.",
+  "screen": {
+    "value": {"w": 320, "h": 240},
+    "why": "Roadmap composition rule: 240 high, 320 wide per screen. Mega Drive runs 320x224 (Sega Retro tech specs); 240 gives room for a HUD strip. OpenBOR scales it in the browser."
+  },
+  "lane_band": {
+    "value": {"zmin": 168, "zmax": 224, "height": 56},
+    "why": "Roadmap: one flat walking band, zmin measured from image top to the floor edge (OpenBOR level z docs). 56 px is about 0.78x sprite height, enough for depth movement without the band swallowing the facades. Tune in phase 7."
+  },
+  "facade_ground_line": {
+    "value": 168,
+    "why": "Equals zmin: storefronts end where the walking band begins. Plates keep sidewalk/curb in the rows 168-240."
+  },
+  "layer_count": {
+    "value": 3,
+    "layers": ["bglayer: sky and mountains (Topa Topa)", "panel: storefront facades, sets level width", "fglayer: poles, trees, parked cars (optional, only if segmentation and inpainting work in phase 5)"],
+    "why": "Roadmap minimum is two layers (slow background plus facade panel); foreground is a stretch inside phase 5."
+  },
+  "scroll_ratios": {
+    "value": {"bglayer": 0.25, "panel": 1.0, "fglayer": 1.4},
+    "why": "Unknown, use OpenBOR defaults and tune in phase 7 (explicitly allowed by the roadmap). Starting guess: slow far layer, panel locked to the world, fglayer slightly faster for parallax (OpenBOR fglayer help, chronocrash)."
+  },
+  "palette": {
+    "value": {"colors_per_level": 32, "shared_across_layers": true},
+    "why": "Roadmap: one shared palette per level, every layer quantized to it. 32 is a 16-bit-era-plausible count (MD shows 64 on screen from 4x16); 32 keeps plates cohesive. Phase 1 confirms the build's color depth; revise if it only does 8-bit indexed with a different limit."
+  },
+  "sprite_frame": {
+    "value": {"w": 96, "h": 96, "figure_height": 72, "anchor": "bottom-center, feet at y=95"},
+    "why": "Figure 72 px is 30% of the 240 screen, the usual size class for the genre (Streets of Fight pack by ansimuz is cited in the roadmap as a scale reference only, none of its art used). 96x96 leaves headroom for jumps, extended punches and the Broker's yard-sign swing. Bosses may use a larger frame, 128x128 with 88 px figure."
+  },
+  "boss_frame": {
+    "value": {"w": 128, "h": 128, "figure_height": 88, "anchor": "bottom-center"},
+    "why": "Boss reads larger than the fighters (88 vs 72), and the sign swing needs reach."
+  },
+  "stage_to_sprite_height_ratio": {
+    "value": 3.33,
+    "why": "Plate height 240 over figure height 72. Facades are 168 px tall above the ground line, 2.33 figure heights, which reads as a one- to two-storey Ojai arcade-front building next to the fighters. Plates are scaled to match this."
+  },
+  "level_length": {
+    "value": {"screens_of_street": 3, "boss_screen": 1, "panel_width_px": 1280},
+    "why": "Roadmap: three screens of street then a boss. 4 x 320 = 1280."
+  },
+  "plate_generation": {
+    "value": {"final_grid_factor": "set by bake-off LoRA grid (phase 4b)", "tile_size_px": "1024 to 2048 per side, brought down by nearest neighbor"},
+    "why": "Krea 2 Turbo works at 1024-2048 px per side (ComfyUI docs). Final factor depends on the chosen LoRA's pixel grid."
+  },
+  "street_segment": {
+    "value": {"street": "Ojai Avenue", "start": "unset until phase 3 one-block test", "end": "unset until phase 3"},
+    "why": "Segment choice is recorded here by phase 3 and shown at checkpoint 1 (roadmap, Segment choice)."
+  }
+}
