@@ -206,3 +206,6 @@ No answered queue rows (CP1 open). Sprite generation still running (pid 66443, ~
 
 == 2026-12-11 session 48 ==
 No answered queue rows (CP1 open). Sprite generation still running (pid 66443, ~27/186, log fresh); nothing else unblocked. WAITING written.
+
+== 2026-12-11 session 49 ==
+No answered queue rows (CP1 open). Sprite generation still running (pid 66443, ComfyUI queue active); nothing else unblocked. WAITING written.
