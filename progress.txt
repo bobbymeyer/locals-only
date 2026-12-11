@@ -101,3 +101,6 @@ Phase 6: scripts/make_sprites.py (gen: img2img each pose-guide frame, Krea 2 Tur
 186 frames (sterling, juniper, surfer, runner, rancher, broker, officer) generating via nohup, ~70 s/frame (~3.5 h), log logs/sprites_gen.log, raw in assets-src/sprites/raw (cached, resumable).
 Next session: if `pgrep -f "make_sprites.py gen"` shows it running, do NOT start a second copy; wait (Monitor until-loop). When done: `make_sprites.py build`, `check_sprites.py`, write docs/sprites.md, montage contact sheets, fresh-context verifier (consistency, outfit read, flaws; regen bad frames with --only after deleting raw), then set phase-6 passes, queue checkpoint 2 (best-guess outfits: Sterling green/red windowpane suit + sandals, Juniper cream linen; no hats).
 Sprite palette is its own 31-colour cast palette, not the plate palette; phase 7 must merge cast + plate palettes into one <=256 level palette (engine notes say one palette per screen).
+
+== 2026-12-11 session 14 (worker) ==
+Usage 11% (cap 54). No answered queue rows. init.sh fast ok. Only phase 6 is unblocked and its sprite generation (pid 66443) is still running (~20/186). Nothing to do until it finishes; wrote WAITING. No commit.
