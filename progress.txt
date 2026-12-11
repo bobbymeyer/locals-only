@@ -32,3 +32,8 @@ So the weekly reset at 19:00 PST tonight does not stop the run and does not get 
 Usage 9% (baseline S=9, cap 54). No answered queue rows. init.sh fast ok; phase 0 still passes.
 Phase 2: spec.json written (screen 320x240, lane zmin 168/zmax 224, 3 layers, scroll ratios flagged tune-in-7, 32-color palette, sprite frame 96x96 with 72 px figure, boss 128x128/88 px, ratio 3.33, panel 1280 wide). scripts/check_spec.py confirms each entry has value + why. Passes.
 Next: 0b (now unblocked), 1, 3, 5b.
+
+== 2026-12-11 session 2 (worker) phase 5b ==
+Usage 9% (cap 54). No answered queue rows. init.sh fast ok; check_spec.py still ok (phase 2).
+Phase 5b: Outfit Board exists in the vault (Sterling M1-M5, Juniper W1-W5, sprite-scale note) and the "Outfit keepers" entry is open in QUEUE.md. Check met; passes. Phase 6 uses keepers once answered, else best-guess outfits flagged in QUEUE.
+Next: 0b, 1, 3 (all unblocked).
