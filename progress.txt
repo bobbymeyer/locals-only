@@ -54,3 +54,9 @@ Next: 3 (frame capture), 6b/7b/7c/8 (all need only 1 or 6), 4b once 3 done.
 Usage 9% (cap 54). No answered queue rows. init.sh fast ok.
 Phase 3 one-block test failed 3 times: google.com/maps pano URLs in headless Chromium (default, then swiftshader flags, then network trace) show "No Street View imagery available here"; /maps/photometa/v1 returns 400 and /photometa/si/v1 returns 500 for Ojai Ave points. WebGL is fine, no CAPTCHA seen. Likely automation block. Queued "Phase 3 image source" (API key, Mapillary token, or manual screenshots). Phase 3 stays false.
 Next: nothing downstream of 3 is unblocked except 7b, 7c, 8 (need only 1) and 6b once 6 passes; 6 needs 4b (needs 3). Next session: 7b, 7c or 8.
+
+== 2026-12-11 session 6 (worker) phase 7c ==
+Usage 9% (cap 54). No answered queue rows. init.sh fast ok.
+Phase 7c: scripts/make_audio.py composes original chiptune as note data -> audio/src/*.vgm (SN76489) -> vgm2wav -> ffmpeg native Vorbis -> audio/*.ogg (title, ojai, boss, round_start, round_clear, game_over, hit, whiff, grab, knockdown, special) plus audio/audio-map.txt and audio/LICENSES.md. build_web.py installs them (title becomes the engine menu track remix.ogg). scripts/check_audio.mjs wraps the engine's audio callback: title and level output non-silent, console clean in release and debug builds. check_engine.sh still passes.
+Verifier (fresh context): PASS with caveats. Hooked in: title, ojai, hit, special (hero test anims), boss in debug level only. Shipped but not yet triggered: whiff, grab, knockdown, jingles; phase 6b/7 must wire them. Sfx presence is not asserted separately from music. audio-map says so.
+Next: 7b (game flow), 8 (deploy staging). 3 stays blocked on QUEUE "Phase 3 image source".

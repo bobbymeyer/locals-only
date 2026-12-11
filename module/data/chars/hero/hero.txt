@@ -22,3 +22,22 @@ anim walk
 	frame	data/chars/hero/walk2.gif
 	frame	data/chars/hero/walk3.gif
 	frame	data/chars/hero/walk2.gif
+
+anim attack1
+	loop	0
+	delay	6
+	offset	16 60
+	bbox	4 4 24 56
+	attack	20 8 28 40 5
+	sound	data/sounds/hit.ogg
+	frame	data/chars/hero/idle2.gif
+	frame	data/chars/hero/idle1.gif
+
+anim special
+	loop	0
+	delay	8
+	offset	16 60
+	bbox	4 4 24 56
+	sound	data/sounds/special.ogg
+	frame	data/chars/hero/idle2.gif
+	frame	data/chars/hero/idle1.gif

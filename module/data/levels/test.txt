@@ -4,7 +4,7 @@ bglayer	data/bgs/test/truecolor.png	0.2 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
 bglayer	data/bgs/test/sky.gif	0.5 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
 panel	data/bgs/test/panel.gif
 order	a
-music	data/music/probe.ogg
+music	data/music/ojai.ogg
 spawn1	40 200 0
 
 spawn	Dummy

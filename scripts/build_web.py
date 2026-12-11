@@ -101,6 +101,7 @@ DEBUG_LEVEL = """# Starts at the boss: spawns the boss at once, ends when it is 
 bglayer	data/bgs/test/sky.gif	0.5 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
 panel	data/bgs/test/panel.gif
 order	a
+music	data/music/boss.ogg
 spawn1	40 200 0
 
 spawn	TestBoss
@@ -109,6 +110,20 @@ health	60
 coords	220 200
 at	0
 """
+
+MUSIC = {"title": "remix", "ojai": "ojai", "boss": "boss", "round_start": "round_start",
+         "round_clear": "round_clear", "game_over": "game_over"}
+SFX = ("hit", "whiff", "grab", "knockdown", "special")
+
+def install_audio(stage):
+    """Phase 7c: audio/*.ogg -> data/music (title is the engine's menu track remix.ogg) and data/sounds."""
+    a = ROOT / "audio"
+    (stage / "data" / "music").mkdir(parents=True, exist_ok=True)
+    (stage / "data" / "sounds").mkdir(parents=True, exist_ok=True)
+    for cue, dst in MUSIC.items():
+        shutil.copy(a / f"{cue}.ogg", stage / "data" / "music" / f"{dst}.ogg")
+    for cue in SFX:
+        shutil.copy(a / f"{cue}.ogg", stage / "data" / "sounds" / f"{cue}.ogg")
 
 def build(debug):
     out = ROOT / "build" / ("web-debug" if debug else "web")
@@ -119,6 +134,7 @@ def build(debug):
         shutil.rmtree(stage)
     shutil.copytree(ROOT / "module" / "data", stage / "data")
     make_art(stage)
+    install_audio(stage)
     if debug:
         (stage / "data" / "levels.txt").write_text(LEVELS_DEBUG)
         (stage / "data" / "levels" / "debug_boss.txt").write_text(DEBUG_LEVEL)
