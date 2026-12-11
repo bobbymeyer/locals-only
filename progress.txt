@@ -78,3 +78,9 @@ Next: 4 (stitch, depends on 3) and 4b (bake-off, depends on 0b and 3).
 Usage 9% (cap 54, last read). No answered queue rows. init.sh fast ok.
 Phase 4: scripts/stitch_strip.py (multiband slit-scan) and scripts/check_stitch.py on the 12-frame test block -> assets-src/strips/test-block.png (4689x720). Automated seam check ok. Verifier: attempt 1 FAIL (hard sky/exposure banding, truncated vehicles) with simple feathering; attempt 2 PASS after per-row exposure match and multiband blending (minor ghosting on cars, sky tone steps, lane lines misaligned; fine since phase 5 repaints). Passes.
 Next: 4b (LoRA bake-off, needs 0b and 3, ComfyUI), then 5; 8 is also unblocked.
+
+== 2026-12-11 session 10 (worker) phase 4b ==
+Usage 9% (cap 54, last read). No answered queue rows. init.sh fast ok.
+Phase 4b: scripts/bakeoff_lora.py runs Ojai frame f003 and the Sterling idle guide through base, L2 QPixel, L3 Sint, L4 PIXELATE at seed 20261211 (img2img, ~1 min per image). Results and ranking in docs/bakeoff.md; scripts/check_bakeoff.py passes. L1 not installed (queued), not tested. Top pick L2 (best plates and sprites); L3 second for plates, but chibi for sprites (verifier PASS, suggests base or L4 as sprite fallback). Queued "LoRA choice"; phase 5 proceeds with L2.
+Gotcha: a Bash background job is killed at 10 min and takes its python child with it; run long jobs with nohup (script caches finished images).
+Next: 5 (plate pipeline, needs 2, 4, 4b), 8 (deploy staging). 6 still waits on Outfit keepers.
