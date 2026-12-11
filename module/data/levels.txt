@@ -1,0 +1,4 @@
+# Release set: blank test level.
+set	Spike
+skipselect	Hero
+file	data/levels/test.txt

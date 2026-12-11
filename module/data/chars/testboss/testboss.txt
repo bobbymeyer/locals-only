@@ -1,0 +1,12 @@
+name	TestBoss
+health	60
+speed	5
+type	enemy
+shadow	1
+
+anim idle
+	loop	1
+	delay	12
+	offset	32 90
+	bbox	8 6 48 84
+	frame	data/chars/testboss/idle1.gif

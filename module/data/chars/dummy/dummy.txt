@@ -1,0 +1,12 @@
+name	Dummy
+health	20
+speed	5
+type	enemy
+shadow	1
+
+anim idle
+	loop	1
+	delay	12
+	offset	16 60
+	bbox	4 4 24 56
+	frame	data/chars/dummy/idle1.gif

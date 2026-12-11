@@ -29,7 +29,7 @@
       "0"
     ],
     "scope": "v1",
-    "passes": false
+    "passes": true
   },
   {
     "id": "phase-2",
