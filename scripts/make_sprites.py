@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Phase 6 sprite pipeline. Stages (cached under assets-src/sprites/):
+  gen    img2img every pose-guide frame through Krea 2 Turbo + QPixel V2 at ONE fixed seed per cast, 768x768 working size
+  build  key the flat background (clipped to the guide silhouette, slightly grown), box-down to the frame size,
+         snap everything to ONE cast palette (31 colours + index 0 transparent), write sheets/<char>/<anim>.png
+         (indexed strips, same layout as the guides), cast_palette.json and sprites.json
+Usage: .tools/venv/bin/python scripts/make_sprites.py [gen|build|all] [--only char[:anim[:i]]]
+Never starts ComfyUI. Run `gen` under nohup (about 1 min per frame; finished frames are cached)."""
+import json, os, sys
+import numpy as np
+import scipy.ndimage as ndi
+from PIL import Image
+sys.path.insert(0, os.path.dirname(__file__))
+import bakeoff_lora as B
+
+G = "assets-src/poseguides"; OUT = "assets-src/sprites"
+RAW = f"{OUT}/raw"; SHEETS = f"{OUT}/sheets"
+SEED = 20261212; LORA = ("Style/qpixel-v2-krea2.safetensors", 1.0); WORK = 768; DENOISE = 0.85
+B.SEED = SEED
+BG = (200, 0, 200)   # flat magenta: no cast colour is near it, and index 0 is magenta too
+STYLE = ("16-bit beat 'em up character sprite, side view facing right, plain flat magenta background, "
+         "flat colors, limited palette, bold dark outline, pixel art, ")
+# char -> (rig, look). Looks are best guesses at the open "Outfit keepers" entry: hats and big accessories are
+# left off because the guide silhouettes are bare mannequins and the keying clips to the silhouette.
+CAST = {
+    "sterling": ("fighter", "a tall man in a loud hunter-green suit with bold red windowpane plaid, double-breasted vest, "
+                 "loosened tie, brown sandals, short wavy hair"),
+    "juniper": ("fighter", "a woman in a flowy cream linen shirt and wide-leg linen trousers, tan sandals, a gold cuff bracelet, "
+                "long dark hair in a loose ponytail"),
+    "surfer": ("surfer", "a sun-bleached surfer local in a gray hoodie, faded board shorts and flip flops, messy blond hair"),
+    "runner": ("runner", "a lean trail runner in a coral hydration vest, black running shorts, a headband and trail shoes"),
+    "rancher": ("rancher", "a weathered rancher in a tan canvas work jacket, blue jeans, brown boots and a short gray beard"),
+    "broker": ("broker", "a smug realtor in a navy blazer with a big white SOLD name badge, white trousers, loafers, "
+               "slicked-back hair, a big grin, holding a yard sign"),
+    "officer": ("officer", "a very old volunteer police officer, white hair and mustache, tan uniform shirt, "
+                "yellow reflective vest, a badge, a flare in one hand"),
+}
+CAR_LOOK = "a white sedan patrol car seen from the side with a green stripe and a small light bar on the roof, no text"
+ANIM_WORDS = {"idle": "standing idle", "walk": "walking", "punch1": "throwing a jab", "punch2": "throwing a cross punch",
+    "punch3": "throwing a big finishing punch", "jump": "jumping", "grab": "grabbing with both arms", "throw": "throwing someone",
+    "hurt": "flinching in pain", "knockdown": "falling backward", "special": "raising one arm", "attack": "swinging a punch",
+    "shout": "shouting with mouth open", "sign_swing": "swinging a yard sign", "charge": "charging forward with a shoulder",
+    "call_in": "holding a phone to his ear", "flare": "holding up a lit road flare", "car": ""}
+
+def frames(rig, man):
+    return [(a, i) for a, n in man[rig]["anims"].items() for i in range(n)]
+
+def jobs(man, only):
+    o = (only or "").split(":") if only else []
+    for ch, (rig, _) in CAST.items():
+        if o and o[0] != ch: continue
+        for a, i in frames(rig, man):
+            if len(o) > 1 and o[1] != a: continue
+            if len(o) > 2 and int(o[2]) != i: continue
+            yield ch, rig, a, i
+
+def guide_frame(rig, a, i, man):
+    w, h = man[rig]["frame"]
+    im = Image.open(f"{G}/{rig}/{a}.png").convert("RGB").crop((i * w, 0, (i + 1) * w, h))
+    m = Image.open(f"{G}/{rig}/{a}_mask.png").convert("L").crop((i * w, 0, (i + 1) * w, h))
+    return im, m
+
+def prompt(ch, a):
+    rig, look = CAST[ch]
+    if rig == "officer" and a == "car": return STYLE + CAR_LOOK
+    return STYLE + f"{look}, {ANIM_WORDS[a]}"
+
+def gen(man, only):
+    todo = list(jobs(man, only)); print(len(todo), "frames")
+    for n, (ch, rig, a, i) in enumerate(todo):
+        d = f"{RAW}/{ch}/{a}_{i}.png"
+        if os.path.exists(d): continue
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        im, m = guide_frame(rig, a, i, man)
+        # clean guide: flat magenta, white silhouette (drops the blue divider column), enlarged by nearest neighbour
+        g = Image.new("RGB", im.size, BG); g.paste((255, 255, 255), mask=m)
+        name = B.upload(g.resize((WORK, WORK), Image.NEAREST), f"sprite_{ch}.png")
+        out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a), *LORA)); out.save(d)
+        print(f"[{n+1}/{len(todo)}] {ch} {a} {i}", flush=True)
+
+def key(raw, mask, frame):
+    """RGB (WORK x WORK) + guide mask -> RGBA at frame size. The model redraws the figure at its own scale and
+    position, so: key out the flat magenta, keep the
+    main figure, then scale it uniformly so its bbox height matches the guide silhouette's, feet on the guide's
+    bottom row, bbox centred on the guide bbox centre."""
+    w, h = frame
+    a = np.asarray(raw).astype(int)
+    # magenta-ish = both red and blue well above green; catches the flat bg, its shadow and enclosed gaps (legs, arms)
+    bgm = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) > 35
+    fgm = ndi.binary_erosion(~bgm, iterations=2)           # drops the magenta fringe
+    fgm = ndi.binary_opening(fgm, iterations=1)
+    lab, k = ndi.label(fgm)
+    sizes = ndi.sum(fgm, lab, range(1, k + 1))
+    fgm = np.isin(lab, [i + 1 for i, z in enumerate(sizes) if z >= 0.02 * sizes.max()])
+    fgm = ndi.binary_fill_holes(fgm)
+    ys, xs = np.where(fgm); bb = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+    gm = np.asarray(mask) > 127; gy, gx = np.where(gm); gb = (gx.min(), gy.min(), gx.max() + 1, gy.max() + 1)
+    s = (gb[3] - gb[1]) / (bb[3] - bb[1])                  # guide height / figure height
+    rgba = Image.fromarray(np.dstack([a.astype(np.uint8), fgm.astype(np.uint8) * 255]), "RGBA").crop(bb)
+    rgb = Image.fromarray(np.where(fgm[..., None], a, 0).astype(np.uint8)).crop(bb)
+    al = Image.fromarray(fgm.astype(np.uint8) * 255).crop(bb)
+    tw, th = max(1, round(rgb.width * s)), max(1, round(rgb.height * s))   # s already maps WORK px to frame px
+    rgb = rgb.resize((tw, th), Image.BOX); al = al.resize((tw, th), Image.BOX)
+    cov = np.asarray(al).astype(float) / 255
+    col = np.asarray(rgb).astype(float) / np.maximum(cov[..., None], 1e-3)
+    piece = Image.fromarray(np.dstack([np.clip(col, 0, 255), (cov > 0.5) * 255]).astype(np.uint8), "RGBA")
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(piece, (round((gb[0] + gb[2]) / 2 - tw / 2), gb[3] - th), piece)
+    return out
+
+def build(man, only):
+    cut = {}
+    for ch, rig, a, i in jobs(man, only):
+        p = f"{RAW}/{ch}/{a}_{i}.png"
+        if not os.path.exists(p): raise SystemExit(f"missing {p}; run gen first")
+        _, m = guide_frame(rig, a, i, man)
+        cut[(ch, rig, a, i)] = key(Image.open(p).convert("RGB"), m, tuple(man[rig]["frame"]))
+    # one cast palette: median cut over every opaque pixel of every frame
+    px = np.concatenate([np.asarray(f)[..., :3][np.asarray(f)[..., 3] > 0] for f in cut.values()])
+    sample = Image.fromarray(px[np.random.RandomState(1).permutation(len(px))[:400000]].reshape(-1, 1, 3))
+    pal_img = sample.quantize(31, Image.MEDIANCUT, dither=Image.NONE)
+    pal = np.array(pal_img.getpalette()[:93]).reshape(-1, 3)
+    full = np.zeros(768, np.uint8); full[3:96] = pal.reshape(-1); full[0:3] = (255, 0, 255)   # index 0 transparent magenta
+    palimg = Image.new("P", (1, 1)); palimg.putpalette(full.tolist())
+    sheets = {}
+    for (ch, rig, a, i), f in cut.items():
+        sheets.setdefault((ch, rig, a), {})[i] = f
+    meta = {"seed": SEED, "lora": LORA[0], "denoise": DENOISE, "work": WORK, "palette": pal.tolist(), "sheets": {}}
+    for (ch, rig, a), fs in sheets.items():
+        w, h = man[rig]["frame"]; n = len(fs)
+        rgba = Image.new("RGBA", (w * n, h), (0, 0, 0, 0))
+        for i, f in fs.items(): rgba.paste(f, (i * w, 0))
+        arr = np.asarray(rgba); opaque = arr[..., 3] > 0
+        q = np.asarray(Image.fromarray(arr[..., :3]).quantize(palette=palimg, dither=Image.NONE)).copy()
+        q[~opaque] = 0
+        im = Image.fromarray(q, "P"); im.putpalette(full.tolist())
+        d = f"{SHEETS}/{ch}"; os.makedirs(d, exist_ok=True); im.save(f"{d}/{a}.png", transparency=0, optimize=False)
+        meta["sheets"][f"{ch}/{a}"] = {"frames": n, "frame": [w, h], "rig": rig}
+    json.dump(meta, open(f"{OUT}/sprites.json", "w"), indent=1)
+    print("built", len(meta["sheets"]), "sheets,", len(cut), "frames")
+
+if __name__ == "__main__":
+    man = json.load(open(f"{G}/manifest.json"))
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
+    st = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "all"
+    if st in ("gen", "all"): gen(man, only)
+    if st in ("build", "all"): build(man, only)
