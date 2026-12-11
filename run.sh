@@ -5,7 +5,7 @@
 # Loop: health-check ComfyUI, check the usage cap, start one fresh `claude -p` session with
 # standing-prompt.md in bypass mode (never --bare), log it to run.log, repeat.
 # Stops when every v1 item passes, when AGENT_STOP exists, after 3 sessions in a row with no
-# new commit and no WAITING file, at the usage cap, or when the weekly limit needs a re-baseline.
+# new commit and no WAITING file, or at the usage cap. A weekly reset re-baselines without stopping.
 # While WAITING exists it checks QUEUE.md every 10 minutes for "answered:" rows, without the model.
 # Sends at most one ntfy digest an hour, 7 am to 5 pm Pacific, when new queue entries appear.
 set -u
@@ -97,8 +97,12 @@ usage_gate() {
   [ -s "$USAGE" ] || return 0
   pct=$(jq .pct "$USAGE"); resets=$(jq .resets_at "$USAGE"); base_resets=$(jq .resets_at "$BASE"); cap=$(jq .cap "$BASE")
   if [ "$resets" != "$base_resets" ]; then
-    scripts/queue.sh add "Weekly usage reset" "Answer yes to continue with a new baseline, or no" "The weekly limit reset mid-run; rule 11 re-baselines and asks first" "Previous run: S=$(jq .S "$BASE")% cap=$cap%. Now $pct%. State in progress.txt" >/dev/null
-    log "weekly window reset; queued re-baseline question; stopping"; return 1
+    # Bobby, 2026-12-11: don't stop or ask at a weekly reset; re-baseline and keep going.
+    # Only the cap (budget expended) stops the run.
+    printf '%s weekly window reset; re-baselining without asking (Bobby, 2026-12-11). Previous S=%s%% cap=%s%%\n' \
+      "$(date '+%F %T')" "$(jq .S "$BASE")" "$cap" >> progress.txt
+    log "weekly window reset; re-baselining without asking"
+    rm -f "$BASE"; echo 0 > "$SESSIONS"; usage_gate; return $?
   fi
   if [ "$pct" -ge "$cap" ]; then
     scripts/queue.sh add "Usage cap" "Answer yes to continue (the runner then sets a new cap), or no" "Weekly usage reached the cap: $pct% of a $cap% cap (S=$(jq .S "$BASE")%)" "State saved in progress.txt" >/dev/null

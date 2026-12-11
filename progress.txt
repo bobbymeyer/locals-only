@@ -22,3 +22,7 @@ Usage reading (rule 11 / Runner):
 - The weekly window resets at 19:00 tonight; a run started before then will stop at the reset and queue the re-baseline question (rule 11).
 Phase 0 check: every required tool is present except LoRA L1 and the gh workflow scope, and each of those has one open QUEUE.md entry. Phase 0 passes.
 Next: phases 1, 2, 3 and 5b are unblocked (0b also needs 2). Start run.sh in tmux (steps in the QUEUE Notifications entry).
+
+== 2026-12-11 run start (interactive Claude Code session) ==
+Bobby's instruction for this run: "I'm not waiting for a usage reset, unless my budget is expended."
+So the weekly reset at 19:00 PST tonight does not stop the run and does not get a QUEUE.md question. run.sh re-baselines on its own at a reset (new S, cap = S + (100-S)/2) and keeps going. This overrides rule 11's "ask Bobby before continuing" at a reset only. The cap itself still stops the run and asks in QUEUE.md, and a hit weekly limit still stops it.
