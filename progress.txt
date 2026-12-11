@@ -67,3 +67,9 @@ Phase 7b: placeholder flow built in the module: splash (logo scene), Press Start
 Fixes found on the way: (1) sound effects never loaded, the build's sample loader rejects .ogg, so SFX now ship as .wav (phase 7c's claim was wrong on this; check_audio now fails on "can't load sample"; 7c still passes). (2) fonts draw dark, so engine bgs use a light ground. (3) Real key bindings: arrows, A punch, S kick, D jump, F special, Enter start/pause; on the controls card. (4) z lane command works in levels.txt (z 168 224).
 Not fixed: Options, Hall Of Fame and Choose Mode screens cannot be trimmed; player-2 "Press Start" shows in the HUD.
 Next: 8 (deploy staging, needs only 1). 3 and the rest stay blocked on QUEUE "Phase 3 image source"; 6 also waits on Outfit keepers.
+
+== 2026-12-11 session 8 (worker) phase 3 ==
+Usage 9% (cap 54). Acted on answered "Phase 3 image source": a visible installed Google Chrome (headed, no stealth) loads Street View fine, so Mapillary is not needed.
+Phase 3: scripts/capture_frames.mjs (route json -> frames + manifest), scripts/route_ojai_block.json, docs/capture-spec.md, scripts/check_capture.py. One-block test: 12 frames on E Ojai Ave from Montgomery St east, heading 0 (north side), fov 75, pitch 90, 1280x720, UI hidden by CSS, gaps 6-11 m vs 30 m footprint. Check passes. Frames live in git-ignored assets-src/frames/test-block.
+Note: capture opens a real Chrome window on the Studio. Test block is mostly Libbey Park frontage; the full route should use heading 0 or 180 depending on which side has the storefront arcade (choose in phase 4).
+Next: 4 (stitch, depends on 3) and 4b (bake-off, depends on 0b and 3).
