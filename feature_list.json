@@ -1,0 +1,229 @@
+[
+  {
+    "id": "phase-0",
+    "phase": "0",
+    "description": "Initializer: Repo, `CLAUDE.md`, feature list with one item per phase and its check, progress file, `QUEUE.md`, `init.sh`. `init.sh` also verifies the toolchain: ComfyUI with Krea 2 support (0.26.0 per the [ComfyUI announcement](https://blog.comfy.org/p/krea-2-open-source-models-are-now)), the Krea 2 Turbo files (already in `~/models/krea-2`, with ComfyUI v0.44.0 installed) and the shortlisted LoRAs (not yet downloaded; they go next to the installed `krea2_darkbrush`, and a CivitAI login may be needed), a scriptable browser, ffmpeg, a VGM renderer (vgmplay or libvgm), one small real Krea 2 test generation on the Studio, and `gh` signed in with access to the `bobbymeyer` repos including the blog, with the `workflow` scope and permission to enable Pages. Anything missing goes to `QUEUE.md`. It also confirms the agents can write the vault queue file and that the notification path works. `init.sh` has two modes. `init.sh --full` runs all of the above, including the test generation and the test push, on the first run and whenever an agent needs it. Plain `init.sh`, run at every session start, only health-checks ComfyUI, the vault queue write and the repo, so sessions don't each spend minutes loading Krea 2. Neither mode adds a `QUEUE.md` entry for an item that already has an open one. The queue write is a hard gate before launch: macOS file-access prompts for the iCloud vault aren't suppressed by bypass mode when running under tmux, so Bobby grants access once in an interactive run. The remedy is running `run.sh` once from Terminal and approving the prompt, or granting the terminal app Full Disk Access. The Studio runbook records that processes started by launchd can't read iCloud Drive without Full Disk Access on the exact binary, so `run.sh` is started from the terminal app, never from launchd. ComfyUI already runs on the Studio as the launchd job `com.bobbymeyer.comfyui`, bound to the Tailscale address only on port 8188, not loopback, so scripts call `http://studio:8188` or the Tailscale IP and `127.0.0.1` fails. `init.sh` and `run.sh` only health-check it and never start a second copy; if it's down, `launchctl kickstart -k gui/$(id -u)/com.bobbymeyer.comfyui`. The details are in step 8 of [[Runbook - Studio Workstation]]. If the vault write fails, `init.sh` writes `QUEUE-LOCAL.md` at the repo root and sends the macOS notification, and `run.sh` refuses to start the loop until the write test passes.",
+    "check": "Every required tool is present, or each missing one has a `QUEUE.md` entry. A CivitAI LoRA download that needs a login is the likely one. Phases 0b, 1, 2 and 3 don't need ComfyUI, so they proceed regardless.",
+    "depends_on": [],
+    "scope": "v1",
+    "passes": true
+  },
+  {
+    "id": "phase-0b",
+    "phase": "0b",
+    "description": "Pose guides and open assets: Pose-guide strips for every animation version one needs (idle, walk, punch combo, jump, grab, throw, hurt, knockdown, and the boss's and enemies' attacks), made by the agents at the sprite height in `spec.json`: simple mannequin silhouettes drawn by script, or generated fresh in ComfyUI. Plus any open-license extras the build needs, such as a pixel font, each with its license recorded. Everything goes in an `assets-src/` folder that is neither committed nor published. Nothing is downloaded from another game: no sprite sheets, stage art, music or sound rips.",
+    "check": "Every animation version one needs has a pose-guide strip with frame counts noted, every outside asset has its source and license recorded, and none comes from another game",
+    "depends_on": [
+      "0",
+      "2"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-1",
+    "phase": "1",
+    "description": "Engine spike: OpenBOR 4.0 build 7533 web build, from [OpenBOR-WASM](https://github.com/minidogenft/OpenBOR-WASM) (its README says Build 4.0, Revision 7533, BSD-3, and that it runs from any web server), started from a community template or sample module rather than from nothing (license noted), running a blank test level in a browser, a way to drive it with scripted keystrokes, a debug level that starts at the boss and a debug option that makes the player invincible, so a scripted run can reach the boss and the end without real play (a debug build of the same code, used only for checks and not shipped in the public build), and a note of which color depths and audio formats the build supports. The agents also record the exact repo and URL of the browser build and what \"7533\" means in it (forum posts differ between 7533 and 7612), and note that keyboard bindings and config can't be saved in the build. They also record how the pak is loaded and whether the build needs cross-origin isolation headers or SharedArrayBuffer, which GitHub Pages can't set. If it does, `QUEUE.md` gets the problem with options (a service worker shim, or a different host).",
+    "check": "Screenshot of the level, no errors in the browser console, scripted keystrokes move a test character",
+    "depends_on": [
+      "0"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-2",
+    "phase": "2",
+    "description": "Target spec: `spec.json` with lane band, layer count, scroll ratios, sprite frame size and stage-to-sprite height ratio for a 320x240 screen. The agents set these from general references on 16-bit hardware and OpenBOR (the sources under Composition rules), not by downloading any game's stage or sprite sheets.",
+    "check": "Every value written with a source or a one-line reason. \"Unknown, use OpenBOR defaults and tune in phase 7\" is an acceptable value for scroll ratios.",
+    "depends_on": [
+      "0"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-3",
+    "phase": "3",
+    "description": "Frame capture: Browser-driven side-facing screenshots along each street. Starts with a one-block test: the agents work out how to set position, heading and pitch in the browser, hide the interface, and space frames along the route. The likely method is Street View URLs carrying position, heading and pitch parameters. On a CAPTCHA or block, the agents stop and queue after 3 attempts.",
+    "check": "Frame count and overlap meet the capture spec the agents write in the one-block test (frame spacing, overlap, heading), camera heading consistent. If phase 3 yields no frames after 3 attempts, `QUEUE.md` asks Bobby for another image source (Mapillary is the fallback in the concept note).",
+    "depends_on": [
+      "0"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-4",
+    "phase": "4",
+    "description": "Stitch: One continuous strip per street. The camera moves, so an ordinary panorama stitch won't fit. The likely method is slit-scan, taking a narrow vertical slice from each frame, tested on the one-block sample first.",
+    "check": "Automated seam check, no visible ghosting in verifier review. If the test fails 3 times, `QUEUE.md` gets the sample and the fallback: use the frames as reference and let ComfyUI generate the street. The question goes to `QUEUE.md` right away, since it comes before any plates exist.",
+    "depends_on": [
+      "3"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-4b",
+    "phase": "4b",
+    "description": "LoRA bake-off: One Ojai test frame and one Sterling pose guide from phase 0b run through each shortlisted LoRA at the same seed",
+    "check": "Palette count, grid consistency and 16-bit beat 'em up feel compared. Top two go to Bobby in `QUEUE.md`. Phase 5 doesn't wait: the agents proceed with their top pick and Bobby can override it at checkpoint 1.",
+    "depends_on": [
+      "0b",
+      "3"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-5",
+    "phase": "5",
+    "description": "Plate pipeline: Rectified, stylized, palette-quantized, layer-split panels (Ojai Avenue first). Stylization runs over the whole strip in overlapping tiles at a fixed seed so panels match at the joins. The method and strength come from the bake-off. Krea 2 Turbo works at 1024 to 2048 px per side ([ComfyUI docs](https://docs.comfy.org/tutorials/image/krea/krea-2)), so tiles are generated there and brought down to the target resolution by nearest neighbor at the LoRA's grid factor, which keeps pixels crisp. The minimum is two layers, a slow background and the facade panel. Foreground poles and trees are added only if segmentation and inpainting in ComfyUI work on the test strip. The Studio already has segmentation models for this (Grounding DINO and SAM 2.1, with SAM 3 gated, in `~/models/printjack`, and Python workers in `~/dev/printjack/workers/.venv`, see step 13 of [[Runbook - Studio Workstation]]). The agents may use them, and never print or move the saved Hugging Face token.",
+    "check": "Dimensions and palette count match the spec, the difference between adjacent edge columns at every seam and tile join is under a threshold the agents calibrate on the stitched sample, then verifier review",
+    "depends_on": [
+      "2",
+      "4",
+      "4b"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-5b",
+    "phase": "5b",
+    "description": "Outfit board: Reference board of Ojai-weekend looks for both fighters, using the first pass in [[Projects/Open Streets of Rage/Outfit Board|Outfit Board]] and adding more via a signed-in browser if Bobby wants",
+    "check": "The board is ready and a keepers entry is open in `QUEUE.md`. That passes 5b, so it never blocks the run. Phase 6 uses Bobby's keepers once he answers. If he hasn't and nothing else is left to do, the agents proceed with best-guess outfits, flagged in `QUEUE.md`, and checkpoint 2 can redo them.",
+    "depends_on": [
+      "0"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-6",
+    "phase": "6",
+    "description": "Player, enemy, boss and volunteer sprites: Sterling and Juniper, the regular enemy types (see Defaults pending veto), the Broker, and the volunteer officer and patrol car, all original and generated over the phase 0b pose guides, every animation frame aligned. The other three bosses wait for the stretch phase.",
+    "check": "Frame dimensions match `spec.json`, palette matches, fixed seed noted, and each frame's silhouette overlaps its pose guide above a threshold the agents set. Consistency across frames otherwise rests on the verifier and checkpoint 2.",
+    "depends_on": [
+      "0b",
+      "2",
+      "4b",
+      "5b"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-6b",
+    "phase": "6b",
+    "description": "Players, enemies and bosses: OpenBOR entity files for Sterling and Juniper (walk, punch combo, jump, grab, throw, one volunteer special per life, no pickups), the regular enemy types and the Broker (all from phase 6): animations, hitboxes, basic AI. The stretch bosses come later; the Oakview pair will spawn as two entities. The \"Locals only!\" bubble is built here too: a small bubble sprite in the level palette that appears above a regular enemy for a moment at the start of a fight, and only now and then. Phase 1 notes how OpenBOR can spawn it, and the check is that it shows at least once in the level, is readable at 320x240, and doesn't get in the way of hits. The volunteer special is built here too, as in the Volunteer special section; phase 1 notes how OpenBOR can bring in an entity on a special",
+    "check": "Each loads in the web build, attacks, takes damage and dies with no console errors",
+    "depends_on": [
+      "1",
+      "6"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-7",
+    "phase": "7",
+    "description": "Level: OpenBOR level text for Ojai Avenue: panels, layers, measured zmin/zmax, spawns, the Broker",
+    "check": "Level loads in the web build and plays to the boss",
+    "depends_on": [
+      "1",
+      "5",
+      "6b"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-7b",
+    "phase": "7b",
+    "description": "Game flow: Title, select, level cards, game over, ending (see Game flow below)",
+    "check": "Fresh browser load walks title, select, the level and ending, and game over returns to title",
+    "depends_on": [
+      "1"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-7c",
+    "phase": "7c",
+    "description": "Audio: Original music and sound effects written by the agents: a title track, the Ojai Avenue track, a boss track, short jingles for round start, round clear and game over, and effects for hits, whiffs, grabs, knockdowns and the volunteer special. Music is composed as data in an open chiptune format the VGM renderer that `init.sh` checks for can play (VGM for 16-bit sound chips), or a tracker module if that's easier, and rendered to the audio format phase 1 found works. Any tool used is recorded with its license. No melodies, covers or rips from any existing game. Everything lives in one `audio/` folder with an `audio-map.txt` mapping each cue to its file, so a track is swapped by replacing a file.",
+    "check": "Music and effects play in the web build for each level, in an audio format the build supports (phase 1 note), and `audio-map.txt` names the source data and tool for each cue",
+    "depends_on": [
+      "1"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-8",
+    "phase": "8",
+    "description": "Web deploy, staged: A repo named `locals-only` under `bobbymeyer` on GitHub, kept private, with a workflow that builds the game and deploys it to GitHub Pages on every push to main. Pages stays turned off until phase 8b, because GitHub Pages sites are public even when the repo is private ([GitHub docs](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)). In the blog repo, on a branch that is not merged, a proxy rule so it serves at bobbymeyer.com/locals-only/ and a post page in the format of the privateer post, with the game linked and a thumbnail. The agents read those repos for the pattern. Nothing is made public or merged until final QA passes and Bobby says yes in `QUEUE.md`. Phase 8 is checked locally either way. The blog change stays on a local branch, unpushed, until phase 8b, so Netlify can't build a public preview early.",
+    "check": "The workflow builds the same output locally, the build serves from a local web server with filename case matching, and the blog builds locally with that branch checked out",
+    "depends_on": [
+      "1"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-8b",
+    "phase": "8b",
+    "description": "Go public: Runs after phase 10, once Bobby has said yes in `QUEUE.md`: make the repo public, turn on Pages, confirm the Pages build is green, push and merge the blog branch",
+    "check": "The proxied URL loads from a clean browser and the game starts",
+    "depends_on": [
+      "9",
+      "10",
+      "Bobby's yes in `QUEUE.md`"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-9",
+    "phase": "9",
+    "description": "Social: Instagram: a Reel at 1080x1920 (9:16, H.264 MP4, 30 fps) with game footage at an integer 3x scale (960x720) centered on a branded background, a muted-audio cut of the same Reel, a 1080x1350 (4:5) image and a 1080x1080 image with the key content in the middle square, a caption draft, and a note on the AI label (see Instagram notes). Footage comes from a scripted run recorded from the browser. If it looks poor, `QUEUE.md` asks Bobby to screen-record a minute himself and the agents cut it.",
+    "check": "`ffprobe` confirms the size, frame rate and codec of each file, and that the audio track is present in the Reel and absent in the muted cut. Browser recording has no audio, so music is added in an ffmpeg step.",
+    "depends_on": [
+      "6b",
+      "7",
+      "7b",
+      "7c"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-10",
+    "phase": "10",
+    "description": "Final QA: A scripted run in the browser from a fresh load through title, select, the level, the Broker and the ending card, using the invincibility debug option, plus a separate scripted run on the shipped build, without invincibility, to confirm the player can be hit and lose a life. The scripted run is a simple bot that walks right and mashes attack through the scroll locks. The verifier reviews screenshots taken at fixed points.",
+    "check": "The invincible run reaches the ending card with no console errors, the normal run shows damage and game over returning to title, the verifier signs off on the screenshots, and any issue the verifier marks severe reopens the relevant item and QA reruns.",
+    "depends_on": [
+      "6b",
+      "7",
+      "7b",
+      "7c",
+      "8"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "phase-11",
+    "phase": "11",
+    "description": "Stretch streets: El Roblar, Ventura Avenue at Miramonte and Ventura Avenue at Oakview, in that order, each with its boss, through phases 3 to 7, then the level set, flow and deploy updated",
+    "check": "Each street passes the same checks as Ojai Avenue and plays to its boss. Starts only after version one passes phase 10 and Bobby has seen it.",
+    "depends_on": [
+      "10",
+      "Bobby has seen version one"
+    ],
+    "scope": "stretch",
+    "passes": false
+  }
+]

@@ -1,0 +1,24 @@
+# progress.txt: append-only session log for Locals Only. Newest at the bottom.
+
+== 2026-12-11 phase 0 (initializer, interactive Claude Code session) ==
+Vault root: /Users/bobby/Library/Mobile Documents/iCloud~md~obsidian/Documents/Library
+Roadmap: Projects/Open Streets of Rage/Roadmap.md (frozen copy: ROADMAP.md)
+Created: CLAUDE.md, ROADMAP.md, feature_list.json (19 items), init.sh, run.sh, standing-prompt.md, config.sh, scripts/, .gitignore, package.json (playwright 1.66.0).
+init.sh --full results:
+- ComfyUI 0.44.0 at http://studio:8188, Krea 2 nodes present (CLIPLoader type krea2). Health-checked only.
+- Krea 2 Turbo files present in ~/models/krea-2 (turbo bf16, qwen3vl_4b, qwen_image_vae).
+- LoRAs: L2 qpixel-v2-krea2, L3 sint-pixel-krea2-v1, L4 pixelate-1991-st4000 present in ~/models/krea-2/loras/Style. L1 missing (CivitAI login), QUEUE entry. krea2_darkbrush is no longer in loras/ (not on the shortlist). LoRA licenses not yet recorded; record in phase 4b.
+- Test generation: 512x512, 8 steps, 108 s warm, checks/krea2_init_check.png (scripts/comfy_test.py).
+- Browser: Playwright 1.66.0 headless Chromium 160 (npm, repo-local; browsers in ~/Library/Caches/ms-playwright).
+- ffmpeg 9.0.2 + ffprobe.
+- VGM renderer: libvgm vgm2wav built from source (github.com/ValleyBell/libvgm @ b27cbcd) into .tools/bin; rendered a 1 s SN76489 test tone. Only the vgm2wav target builds (audiotest fails to link; not needed). cmake installed with brew for it. libvgm license is per emulation core; record in 7c.
+- gh: signed in as bobbymeyer, repo scope, ADMIN on bobbymeyerdotcom. workflow scope missing, QUEUE entry.
+- Vault QUEUE.md write test passed from this session (not from tmux; run.sh re-tests before its loop).
+- ntfy: topic in .state/ntfy_topic and the QUEUE Notifications entry; test push answered 200.
+Usage reading (rule 11 / Runner):
+- A status line script (scripts/statusline.sh) does NOT run under claude -p: no file written.
+- claude -p --output-format stream-json --verbose emits a rate_limit_event with unifiedWindows.seven_day.utilization and resetsAt. run.sh reads it from each session's log.
+- Reading at phase 0: seven-day 9%, resets 2026-12-11 19:00 PST. S and the cap are recorded by run.sh at its first start (cap = S + (100-S)/2). The 60-session fallback applies only if no reading is available.
+- The weekly window resets at 19:00 tonight; a run started before then will stop at the reset and queue the re-baseline question (rule 11).
+Phase 0 check: every required tool is present except LoRA L1 and the gh workflow scope, and each of those has one open QUEUE.md entry. Phase 0 passes.
+Next: phases 1, 2, 3 and 5b are unblocked (0b also needs 2). Start run.sh in tmux (steps in the QUEUE Notifications entry).

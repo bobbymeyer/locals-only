@@ -1,0 +1,12 @@
+assets-src/
+checkpoints/
+node_modules/
+.tools/
+.state/
+logs/
+checks/
+run.log
+WAITING
+AGENT_STOP
+QUEUE-LOCAL.md
+.DS_Store
