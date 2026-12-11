@@ -122,3 +122,6 @@ Usage ~11% (cap 54, last read). No answered queue rows. Sprite generation still 
 
 == 2026-12-11 session 20 (worker) ==
 Usage ~11% (cap 54, last read). Sprite generation still running (pid 66443, 22/186, log updated 14:25); nothing else unblocked. WAITING written.
+
+== 2026-12-11 session 21 ==
+Usage ~11% (cap 54, last read). No queue read needed beyond init. Sprite generation still running (pid 66443, started ~14:04, 23/186, rate ~1/min so ETA ~17:00); nothing else unblocked. WAITING updated.
