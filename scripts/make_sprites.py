@@ -24,7 +24,7 @@ STYLE = ("16-bit beat 'em up character sprite, side view facing right, plain fla
 # left off because the guide silhouettes are bare mannequins and the keying clips to the silhouette.
 CAST = {
     "sterling": ("fighter", "a tall man in a loud hunter-green suit with bold red windowpane plaid, double-breasted vest, "
-                 "loosened tie, brown sandals, short wavy hair"),
+                 "loosened tie, brown sandals, short wavy dark brown hair"),
     "juniper": ("fighter", "a woman in a flowy cream linen shirt and wide-leg linen trousers, tan sandals, a gold cuff bracelet, "
                 "long dark hair in a loose ponytail"),
     "surfer": ("surfer", "a sun-bleached surfer local in a gray hoodie, faded board shorts and flip flops, messy blond hair"),
