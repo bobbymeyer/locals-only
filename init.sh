@@ -2,7 +2,7 @@
 # init.sh          fast mode, every session start: ComfyUI health, vault queue write, repo.
 # init.sh --full   everything: toolchain, model files, LoRAs, browser, ffmpeg, VGM renderer,
 #                  gh scopes, one real Krea 2 test generation and one ntfy test push.
-# Missing items become QUEUE.md entries (never duplicated). Exit 1 only if the queue write gate fails.
+# Missing items become Ask Queue rows (never duplicated). Exit 1 only if the queue write gate fails.
 set -u
 cd "$(dirname "$0")"
 source ./config.sh
@@ -28,10 +28,10 @@ else
 fi
 
 # Vault queue write: hard gate.
-if scripts/queue.sh write-test; then ok "vault QUEUE.md writable"
+if scripts/queue.sh write-test; then ok "vault Ask Queue writable"
 else
-  bad "vault QUEUE.md not writable"; fail=1
-  scripts/queue.sh add "Vault access" "Run run.sh once from Terminal and approve the file-access prompt, or give the terminal app Full Disk Access" "Agents can't write QUEUE.md in the iCloud vault" "init.sh write test failed"
+  bad "vault Ask Queue not writable"; fail=1
+  scripts/queue.sh add "Vault access" "Run run.sh once from Terminal and approve the file-access prompt, or give the terminal app Full Disk Access" "Agents can't write the Ask Queue in the iCloud vault" "init.sh write test failed"
 fi
 
 # Repo.
