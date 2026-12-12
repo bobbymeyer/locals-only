@@ -24,6 +24,7 @@ for ch, rig in CAST.items():
     w, h = man[rig]["frame"]
     if (w, h) != (want[rig]["w"], want[rig]["h"]): bad.append(f"{rig}: manifest frame {w}x{h} != spec")
     for a, cnt in man[rig]["anims"].items():
+        w, h = man[rig].get("anim_frames", {}).get(a, man[rig]["frame"])
         p = f"{S}/sheets/{ch}/{a}.png"
         if not os.path.exists(p): bad.append(f"{ch}/{a}: missing"); continue
         im = Image.open(p)

@@ -80,10 +80,10 @@ EXTRA = {
     "attack": [P(t=-12, fa=(170,160), ba=(160,150)), P(t=6, fa=(150,120), ba=(140,110)),
                P(t=24, fa=(80,60), ba=(70,50), fl=(25,10), bl=(-30,-15)), P(t=20, fa=(60,40), ba=(55,35), fl=(25,10), bl=(-30,-15))]},
  "broker": {
-    "sign_swing": [P(t=-10, x=-0.05, fa=(125,115), ba=(115,105), prop="sign"), P(t=-14, x=-0.07, fa=(135,125), ba=(125,115), prop="sign"),
-                   P(t=18, x=-0.25, fa=(95,95), ba=(90,90), prop="sign", fl=(30,10), bl=(-35,-20)),
-                   P(t=24, x=-0.22, fa=(80,70), ba=(70,60), prop="sign", fl=(30,10), bl=(-35,-20)),
-                   P(t=10, x=-0.1, fa=(40,50), ba=(30,40), prop="sign")],
+    "sign_swing": [P(t=-10, x=-0.05, fa=(125,115), ba=(115,105)), P(t=-14, x=-0.07, fa=(135,125), ba=(125,115)),
+                   P(t=18, x=-0.25, fa=(95,95), ba=(90,90), fl=(30,10), bl=(-35,-20)),
+                   P(t=24, x=-0.22, fa=(80,70), ba=(70,60), fl=(30,10), bl=(-35,-20)),
+                   P(t=10, x=-0.1, fa=(40,50), ba=(30,40))],
     "charge": [P(t=30, h=0.44, fa=(-50,-60), ba=(-60,-70), fl=(35,10), bl=(-40,-20)),
                P(t=34, h=0.43, fa=(-50,-60), ba=(-60,-70), fl=(-25,-50), bl=(40,5)),
                P(t=30, h=0.44, fa=(-50,-60), ba=(-60,-70), fl=(35,10), bl=(-40,-20)),
@@ -167,6 +167,8 @@ def render(p, rig, frame, fig_h):
                    (c[0]-px_*sw-dx*sh_, c[1]-py_*sw-dy*sh_), (c[0]+px_*sw-dx*sh_, c[1]+py_*sw-dy*sh_)], fill=255)
     return img.resize((W, H), Image.LANCZOS).point(lambda v: 255 if v >= 128 else 0)
 
+CAR_FRAME = {"w": 128, "h": 96}   # sedan side view is wider than a fighter frame; 96 clipped it at the right edge
+
 def car_frame(frame):
     """Patrol-car silhouette (generic sedan block, no real brand) for the officer special."""
     W, H = frame["w"], frame["h"]; img = Image.new("L", (W, H), 0); d = ImageDraw.Draw(img)
@@ -185,14 +187,16 @@ def main():
         manifest[rig] = {"frame": [fr["w"], fr["h"]], "figure_height": fig_h, "anims": {}}
         if rig == "officer": anims["car"] = None
         for name, poses in anims.items():
-            frames = [car_frame(fr)] if poses is None else [render(p, rig, fr, fig_h) for p in poses]
+            afr = CAR_FRAME if poses is None else fr          # the car prop gets its own, wider frame
+            frames = [car_frame(afr)] if poses is None else [render(p, rig, fr, fig_h) for p in poses]
             n = len(frames)
-            strip = Image.new("L", (fr["w"]*n, fr["h"]), 0)
-            for i, f in enumerate(frames): strip.paste(f, (i*fr["w"], 0))
+            if poses is None: manifest[rig].setdefault("anim_frames", {})[name] = [afr["w"], afr["h"]]
+            strip = Image.new("L", (afr["w"]*n, afr["h"]), 0)
+            for i, f in enumerate(frames): strip.paste(f, (i*afr["w"], 0))
             strip.convert("1").save(os.path.join(d, f"{name}_mask.png"))
             vis = Image.new("RGB", strip.size, (90, 90, 90)); vis.paste((255,255,255), mask=strip)
             dv = ImageDraw.Draw(vis)
-            for i in range(n): dv.line([(i*fr["w"], 0), (i*fr["w"], fr["h"])], fill=(60,60,200))
+            for i in range(n): dv.line([(i*afr["w"], 0), (i*afr["w"], afr["h"])], fill=(60,60,200))
             vis.save(os.path.join(d, f"{name}.png"))
             manifest[rig]["anims"][name] = n
     json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)

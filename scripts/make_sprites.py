@@ -16,7 +16,7 @@ import bakeoff_lora as B
 G = "assets-src/poseguides"; OUT = "assets-src/sprites"
 RAW = f"{OUT}/raw"; SHEETS = f"{OUT}/sheets"
 SEED = 20261212; LORA = ("Style/qpixel-v2-krea2.safetensors", 1.0); WORK = 768; DENOISE = 0.85
-B.SEED = SEED
+B.SEED = int(os.environ.get("SPRITE_SEED", SEED))   # SPRITE_SEED: one-off reseed when regenerating a bad frame
 BG = (200, 0, 200)   # flat magenta: no cast colour is near it, and index 0 is magenta too
 STYLE = ("16-bit beat 'em up character sprite, side view facing right, plain flat magenta background, "
          "flat colors, limited palette, bold dark outline, pixel art, ")
@@ -30,8 +30,8 @@ CAST = {
     "surfer": ("surfer", "a sun-bleached surfer local in a gray hoodie, faded board shorts and flip flops, messy blond hair"),
     "runner": ("runner", "a lean trail runner in a plain white t-shirt under a coral hydration vest, black running shorts, a headband and trail shoes"),
     "rancher": ("rancher", "a weathered rancher in a tan canvas work jacket, blue jeans, brown boots and a short gray beard"),
-    "broker": ("broker", "a smug realtor in a navy blazer with a big white SOLD name badge, white trousers, loafers, "
-               "slicked-back hair, a big grin, holding a yard sign"),
+    "broker": ("broker", "a smug realtor in a navy blazer with a big white SOLD name badge, cream-white trousers on BOTH legs, the far leg the same cream colour as the near leg, dark brown loafers, "
+               "natural peach skin, slicked-back dark hair, a big grin, no props in hands"),
     "officer": ("officer", "a very old volunteer police officer, white hair and mustache, tan uniform shirt, "
                 "yellow reflective vest, a badge, a flare in one hand"),
 }
@@ -39,7 +39,7 @@ CAR_LOOK = "a white sedan patrol car seen from the side with a green stripe and 
 ANIM_WORDS = {"idle": "standing idle", "walk": "walking", "punch1": "throwing a jab", "punch2": "throwing a cross punch",
     "punch3": "throwing a big finishing punch", "jump": "jumping", "grab": "grabbing with both arms", "throw": "throwing someone",
     "hurt": "flinching in pain", "knockdown": "falling backward", "special": "raising one arm", "attack": "swinging a punch",
-    "shout": "shouting with mouth open", "sign_swing": "swinging a yard sign", "charge": "charging forward with a shoulder",
+    "shout": "shouting with mouth open", "sign_swing": "swinging one arm in a big overhead haymaker", "charge": "charging forward with a shoulder",
     "call_in": "holding a phone to his ear", "flare": "holding up a lit road flare", "car": ""}
 
 def frames(rig, man):
@@ -54,14 +54,18 @@ def jobs(man, only):
             if len(o) > 2 and int(o[2]) != i: continue
             yield ch, rig, a, i
 
+def fsize(rig, a, man):
+    return tuple(man[rig].get("anim_frames", {}).get(a, man[rig]["frame"]))
+
 def guide_frame(rig, a, i, man):
-    w, h = man[rig]["frame"]
+    w, h = fsize(rig, a, man)
     im = Image.open(f"{G}/{rig}/{a}.png").convert("RGB").crop((i * w, 0, (i + 1) * w, h))
     m = Image.open(f"{G}/{rig}/{a}_mask.png").convert("L").crop((i * w, 0, (i + 1) * w, h))
     return im, m
 
 def lying(rig, a, i, man):
     """Guide silhouette much wider than tall = a body flat on the ground (knockdown 2 and 3)."""
+    if a == "car": return False   # a wide prop, not a body
     _, m = guide_frame(rig, a, i, man); y, x = np.where(np.asarray(m) > 127)
     return (x.max() - x.min()) > 1.8 * (y.max() - y.min())
 
@@ -86,6 +90,8 @@ def gen(man, only):
         im, m = guide_frame(rig, a, i, man)
         # clean guide: flat magenta, white silhouette (drops the blue divider column), enlarged by nearest neighbour
         g = Image.new("RGB", im.size, BG); g.paste((255, 255, 255), mask=m)
+        if g.width != g.height:   # non-square frame (the car): pad, don't stretch
+            q = Image.new("RGB", (max(g.size),) * 2, BG); q.paste(g, (0, q.height - g.height)); g = q
         name = B.upload(g.resize((WORK, WORK), Image.NEAREST), f"sprite_{ch}.png")
         out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a, lying(rig, a, i, man), i), *LORA)); out.save(d)
         print(f"[{n+1}/{len(todo)}] {ch} {a} {i}", flush=True)
@@ -127,6 +133,12 @@ def key(raw, mask, frame, strict=False):
     piece = Image.fromarray(np.dstack([np.clip(col, 0, 255), (cov > 0.5) * 255]).astype(np.uint8), "RGBA")
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     out.paste(piece, (round((gb[0] + gb[2]) / 2 - tw / 2), gb[3] - th), piece)
+    if strict:   # broker: the strict key leaves pin-holes in face/neck shading; close them, colour from the nearest opaque pixel
+        arr = np.asarray(out).copy(); al = arr[..., 3] > 0
+        closed = ndi.binary_closing(np.pad(al, 2), structure=np.ones((3, 3)), iterations=1)[2:-2, 2:-2]
+        _, (iy, ix) = ndi.distance_transform_edt(~al, return_indices=True)
+        new_px = closed & ~al; arr[new_px, :3] = arr[iy[new_px], ix[new_px], :3]; arr[new_px, 3] = 255
+        out = Image.fromarray(arr, "RGBA")
     return out
 
 def build(man, only):
@@ -135,24 +147,32 @@ def build(man, only):
         p = f"{RAW}/{ch}/{a}_{i}.png"
         if not os.path.exists(p): raise SystemExit(f"missing {p}; run gen first")
         _, m = guide_frame(rig, a, i, man)
-        cut[(ch, rig, a, i)] = key(Image.open(p).convert("RGB"), m, tuple(man[rig]["frame"]), strict=(ch == "broker"))
+        cut[(ch, rig, a, i)] = key(Image.open(p).convert("RGB"), m, fsize(rig, a, man), strict=(ch == "broker"))
     # one cast palette: median cut over every opaque pixel of every frame
     px = np.concatenate([np.asarray(f)[..., :3][np.asarray(f)[..., 3] > 0] for f in cut.values()])
     sample = Image.fromarray(px[np.random.RandomState(1).permutation(len(px))[:400000]].reshape(-1, 1, 3))
     pal_img = sample.quantize(31, Image.MEDIANCUT, dither=Image.NONE)
     pal = np.array(pal_img.getpalette()[:93]).reshape(-1, 3)
     full = np.zeros(768, np.uint8); full[3:96] = pal.reshape(-1); full[0:3] = (255, 0, 255)   # index 0 transparent magenta
-    palimg = Image.new("P", (1, 1)); palimg.putpalette(full.tolist())
+    qp = full.copy(); qp[96:] = np.tile(full[3:6], 224)   # unused entries duplicate colour 1 so nothing quantizes past index 31
+    palimg = Image.new("P", (1, 1)); palimg.putpalette(qp.tolist())
     sheets = {}
     for (ch, rig, a, i), f in cut.items():
         sheets.setdefault((ch, rig, a), {})[i] = f
     meta = {"seed": SEED, "lora": LORA[0], "denoise": DENOISE, "work": WORK, "palette": pal.tolist(), "sheets": {}}
     for (ch, rig, a), fs in sheets.items():
-        w, h = man[rig]["frame"]; n = len(fs)
+        w, h = fsize(rig, a, man); n = len(fs)
         rgba = Image.new("RGBA", (w * n, h), (0, 0, 0, 0))
         for i, f in fs.items(): rgba.paste(f, (i * w, 0))
         arr = np.asarray(rgba); opaque = arr[..., 3] > 0
-        q = np.asarray(Image.fromarray(arr[..., :3]).quantize(palette=palimg, dither=Image.NONE)).copy()
+        pi = palimg
+        if ch == "broker":   # the shared palette has Sterling's greens; they bleed into the Broker's face/neck shading
+            qb = qp.copy().reshape(-1, 3)
+            for k in range(1, 32):
+                r_, g_, b_ = (int(v) for v in qb[k])
+                if (g_ > r_ + 6 and g_ > b_ + 6) or (b_ > r_ + 8 and r_ + g_ + b_ > 390): qb[k] = (255, 0, 255)   # greens, and light blue-greys (they turn the far trouser leg grey)
+            pi = Image.new("P", (1, 1)); pi.putpalette(qb.reshape(-1).tolist())
+        q = np.asarray(Image.fromarray(arr[..., :3]).quantize(palette=pi, dither=Image.NONE)).copy()
         q[~opaque] = 0
         im = Image.fromarray(q, "P"); im.putpalette(full.tolist())
         d = f"{SHEETS}/{ch}"; os.makedirs(d, exist_ok=True); im.save(f"{d}/{a}.png", transparency=0, optimize=False)

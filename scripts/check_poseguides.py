@@ -17,7 +17,7 @@ for rig, names in need.items():
     for a in names.split():
         n = m.get(rig, {}).get("anims", {}).get(a)
         if not n: bad.append(f"{rig}/{a}: no frame count"); continue
-        w, h = m[rig]["frame"]
+        w, h = m[rig].get("anim_frames", {}).get(a, m[rig]["frame"])
         im = Image.open(os.path.join(G, rig, a + "_mask.png")).convert("L")
         if im.size != (w * n, h): bad.append(f"{rig}/{a}: size {im.size}")
         for i in range(n):
