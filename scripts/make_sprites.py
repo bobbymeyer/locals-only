@@ -65,11 +65,15 @@ def lying(rig, a, i, man):
     _, m = guide_frame(rig, a, i, man); y, x = np.where(np.asarray(m) > 127)
     return (x.max() - x.min()) > 1.8 * (y.max() - y.min())
 
-def prompt(ch, a, flat=False):
+def prompt(ch, a, flat=False, i=0):
     rig, look = CAST[ch]
+    if a == "knockdown" and i == 1 and not flat: return STYLE + look + ", mid-air, whole body tilted diagonally backward, falling onto their back, legs kicked up, arms flung out"
+    if a == "knockdown" and i == 0 and rig == "broker": return STYLE + look + ", knocked off balance, leaning far back, one arm flung up"
     if flat: return STYLE.replace("side view facing right", "seen from the side, lying flat on their back on the ground, "
         "whole body horizontal, head at the left, feet at the right") + look + ", knocked out cold"
-    if rig == "officer" and a == "car": return STYLE + CAR_LOOK
+    if rig == "officer" and a == "car":
+        return ("16-bit beat 'em up prop sprite, a vehicle only, no people, side view facing right, plain flat magenta background, "
+                "flat colors, limited palette, bold dark outline, pixel art, " + CAR_LOOK)
     return STYLE + f"{look}, {ANIM_WORDS[a]}"
 
 def gen(man, only):
@@ -82,7 +86,7 @@ def gen(man, only):
         # clean guide: flat magenta, white silhouette (drops the blue divider column), enlarged by nearest neighbour
         g = Image.new("RGB", im.size, BG); g.paste((255, 255, 255), mask=m)
         name = B.upload(g.resize((WORK, WORK), Image.NEAREST), f"sprite_{ch}.png")
-        out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a, lying(rig, a, i, man)), *LORA)); out.save(d)
+        out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a, lying(rig, a, i, man), i), *LORA)); out.save(d)
         print(f"[{n+1}/{len(todo)}] {ch} {a} {i}", flush=True)
 
 def key(raw, mask, frame, strict=False):
