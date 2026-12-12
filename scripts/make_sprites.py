@@ -68,6 +68,7 @@ def lying(rig, a, i, man):
 def prompt(ch, a, flat=False, i=0):
     rig, look = CAST[ch]
     if a == "knockdown" and i == 1 and not flat: return STYLE + look + ", mid-air, whole body tilted diagonally backward, falling onto their back, legs kicked up, arms flung out"
+    if a == "knockdown" and i == 4: return STYLE + look + ", crouched low getting up off the ground, one knee down, one hand pressed on the ground, head bowed, body compact and low"
     if a == "knockdown" and i == 0 and rig == "broker": return STYLE + look + ", knocked off balance, leaning far back, one arm flung up"
     if flat: return STYLE.replace("side view facing right", "seen from the side, lying flat on their back on the ground, "
         "whole body horizontal, head at the left, feet at the right") + look + ", knocked out cold"
