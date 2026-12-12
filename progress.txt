@@ -233,3 +233,6 @@ Acted on answered queue row (images rule): added rule to CLAUDE.md, saved 8 sour
 
 == 2026-12-11 session 57 ==
 No answered queue rows (CP1 open). Sprite generation still running (~139/186); nothing else unblocked. WAITING written.
+
+== 2026-12-11 session 58 ==
+Sprite gen had finished (186 raw frames). Built sheets and looked at them. Fixed in make_sprites.py: (1) knockdown frames 2-3 (12 frames, all casts) were redrawn standing and shrunk; prompt now says lying flat when the guide is >1.8x wider than tall, regenerated, keyed by width for those; (2) key() ate pink skin and shaded trousers (broker had no head): bg is now distance-from-sampled-bg-colour plus dark-magenta shadow only; broker uses a stricter shadow rule. Result looks good for all casts except: officer/car frame is wrong (model drew a boy, not a car) and broker trousers are a bit ragged. Phase 6 NOT passing: check_sprites.py IoU >= 0.55 fails ~60 frames (mean IoU low because the generated figures are fuller than the mannequin guide); the threshold needs a deliberate, measured choice and the officer car needs regen, then the verifier agent. Big-model lock released.

@@ -60,8 +60,15 @@ def guide_frame(rig, a, i, man):
     m = Image.open(f"{G}/{rig}/{a}_mask.png").convert("L").crop((i * w, 0, (i + 1) * w, h))
     return im, m
 
-def prompt(ch, a):
+def lying(rig, a, i, man):
+    """Guide silhouette much wider than tall = a body flat on the ground (knockdown 2 and 3)."""
+    _, m = guide_frame(rig, a, i, man); y, x = np.where(np.asarray(m) > 127)
+    return (x.max() - x.min()) > 1.8 * (y.max() - y.min())
+
+def prompt(ch, a, flat=False):
     rig, look = CAST[ch]
+    if flat: return STYLE.replace("side view facing right", "seen from the side, lying flat on their back on the ground, "
+        "whole body horizontal, head at the left, feet at the right") + look + ", knocked out cold"
     if rig == "officer" and a == "car": return STYLE + CAR_LOOK
     return STYLE + f"{look}, {ANIM_WORDS[a]}"
 
@@ -75,10 +82,11 @@ def gen(man, only):
         # clean guide: flat magenta, white silhouette (drops the blue divider column), enlarged by nearest neighbour
         g = Image.new("RGB", im.size, BG); g.paste((255, 255, 255), mask=m)
         name = B.upload(g.resize((WORK, WORK), Image.NEAREST), f"sprite_{ch}.png")
-        out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a), *LORA)); out.save(d)
+        out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a, lying(rig, a, i, man)), *LORA)); out.save(d)
         print(f"[{n+1}/{len(todo)}] {ch} {a} {i}", flush=True)
 
-def key(raw, mask, frame):
+def key(raw, mask, frame, strict=False):
+    # strict: broker only (lilac-shaded white trousers look like the magenta bg shadow)
     """RGB (WORK x WORK) + guide mask -> RGBA at frame size. The model redraws the figure at its own scale and
     position, so: key out the flat magenta, keep the
     main figure, then scale it uniformly so its bbox height matches the guide silhouette's, feet on the guide's
@@ -86,7 +94,14 @@ def key(raw, mask, frame):
     w, h = frame
     a = np.asarray(raw).astype(int)
     # magenta-ish = both red and blue well above green; catches the flat bg, its shadow and enclosed gaps (legs, arms)
-    bgm = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) > 35
+    mag = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) > 35
+    lum = a.sum(-1)
+    edge = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
+    near = np.sqrt(((a - np.median(edge, axis=0)) ** 2).sum(-1)) < 75       # the real flat bg, wherever it shows (gaps too)
+    med = np.median(edge, axis=0); mag = mag & (lum < med.sum() - 20) & (np.logical_not(strict) | (np.hypot((a[..., 0] - a[..., 1]) - (med[0] - med[1]), (a[..., 2] - a[..., 1]) - (med[2] - med[1])) < 60))   # drop-shadow only: darker than the bg, never skin
+    lab0, _ = ndi.label(mag)                                               # magenta-ish only if it touches the border
+    border = np.unique(np.concatenate([lab0[0], lab0[-1], lab0[:, 0], lab0[:, -1]])); border = border[border > 0]
+    bgm = near | mag                                         # pink skin inside the figure is no longer keyed
     fgm = ndi.binary_erosion(~bgm, iterations=2)           # drops the magenta fringe
     fgm = ndi.binary_opening(fgm, iterations=1)
     lab, k = ndi.label(fgm)
@@ -96,6 +111,7 @@ def key(raw, mask, frame):
     ys, xs = np.where(fgm); bb = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
     gm = np.asarray(mask) > 127; gy, gx = np.where(gm); gb = (gx.min(), gy.min(), gx.max() + 1, gy.max() + 1)
     s = (gb[3] - gb[1]) / (bb[3] - bb[1])                  # guide height / figure height
+    if gb[2] - gb[0] > 1.8 * (gb[3] - gb[1]): s = min(s, (gb[2] - gb[0]) / (bb[2] - bb[0]))   # body lying flat: fit by width
     rgba = Image.fromarray(np.dstack([a.astype(np.uint8), fgm.astype(np.uint8) * 255]), "RGBA").crop(bb)
     rgb = Image.fromarray(np.where(fgm[..., None], a, 0).astype(np.uint8)).crop(bb)
     al = Image.fromarray(fgm.astype(np.uint8) * 255).crop(bb)
@@ -114,7 +130,7 @@ def build(man, only):
         p = f"{RAW}/{ch}/{a}_{i}.png"
         if not os.path.exists(p): raise SystemExit(f"missing {p}; run gen first")
         _, m = guide_frame(rig, a, i, man)
-        cut[(ch, rig, a, i)] = key(Image.open(p).convert("RGB"), m, tuple(man[rig]["frame"]))
+        cut[(ch, rig, a, i)] = key(Image.open(p).convert("RGB"), m, tuple(man[rig]["frame"]), strict=(ch == "broker"))
     # one cast palette: median cut over every opaque pixel of every frame
     px = np.concatenate([np.asarray(f)[..., :3][np.asarray(f)[..., 3] > 0] for f in cut.values()])
     sample = Image.fromarray(px[np.random.RandomState(1).permutation(len(px))[:400000]].reshape(-1, 1, 3))
