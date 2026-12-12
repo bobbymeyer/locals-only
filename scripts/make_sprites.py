@@ -23,12 +23,12 @@ STYLE = ("16-bit beat 'em up character sprite, side view facing right, plain fla
 # char -> (rig, look). Looks are best guesses at the open "Outfit keepers" entry: hats and big accessories are
 # left off because the guide silhouettes are bare mannequins and the keying clips to the silhouette.
 CAST = {
-    "sterling": ("fighter", "a tall man in a loud hunter-green suit with bold red windowpane plaid, double-breasted vest, "
+    "sterling": ("fighter", "a tall man in a loud hunter-green suit with bold red windowpane plaid, double-breasted vest in the same green as the suit (never red), "
                  "loosened tie, brown sandals, short wavy dark brown hair"),
     "juniper": ("fighter", "a woman in a flowy cream linen shirt and wide-leg linen trousers, tan sandals, a gold cuff bracelet, "
                 "long dark hair in a loose ponytail"),
     "surfer": ("surfer", "a sun-bleached surfer local in a gray hoodie, faded board shorts and flip flops, messy blond hair"),
-    "runner": ("runner", "a lean trail runner in a coral hydration vest, black running shorts, a headband and trail shoes"),
+    "runner": ("runner", "a lean trail runner in a plain white t-shirt under a coral hydration vest, black running shorts, a headband and trail shoes"),
     "rancher": ("rancher", "a weathered rancher in a tan canvas work jacket, blue jeans, brown boots and a short gray beard"),
     "broker": ("broker", "a smug realtor in a navy blazer with a big white SOLD name badge, white trousers, loafers, "
                "slicked-back hair, a big grin, holding a yard sign"),
