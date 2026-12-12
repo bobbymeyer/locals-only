@@ -1,0 +1,10 @@
+name	Bubble
+type	none
+shadow	0
+lifespan	2
+
+anim idle
+	loop	0
+	delay	90
+	offset	42 95
+	frame	data/chars/bubble/bubble0.gif

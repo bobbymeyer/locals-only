@@ -28,17 +28,25 @@ async function classify(save) {
     const d = x.getImageData(0, 0, img.width, img.height).data, n = d.length / 4, cnt = {};
     const near = (r, g, b, R, G, B) => Math.abs(r - R) < 14 && Math.abs(g - G) < 14 && Math.abs(b - B) < 14;
     const keys = { cream: [235, 225, 190], dark: [30, 30, 30], brown: [120, 100, 80], teal: [0, 200, 200], red: [200, 40, 40], sky: [120, 190, 240], magenta: [255, 0, 255] };
-    for (let i = 0; i < d.length; i += 4) for (const k in keys) if (near(d[i], d[i + 1], d[i + 2], ...keys[k])) cnt[k] = (cnt[k] || 0) + 1;
-    for (const k in keys) cnt[k] = (cnt[k] || 0) / n; return cnt;
+    // fighter sprites (phase 6b art) are told apart by the mean colour of every pixel that is neither cream ground nor dark text
+    let m = [0, 0, 0], mc = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      for (const k in keys) if (near(d[i], d[i + 1], d[i + 2], ...keys[k])) cnt[k] = (cnt[k] || 0) + 1;
+      const px = (i / 4) % img.width, py = Math.floor(i / 4 / img.width);
+      // the select screen shows the fighter bottom-left; menu text sits right of x 380
+      if (px > 150 && px < 380 && py > 300 && py < 700 && !near(d[i], d[i + 1], d[i + 2], ...keys.cream) && d[i] + d[i + 1] + d[i + 2] > 150) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; mc++; }
+    }
+    for (const k in keys) cnt[k] = (cnt[k] || 0) / n;
+    cnt.other = mc / n; cnt.sig = mc > 200 ? m.map(v => Math.round(v / mc / 40)).join('-') : null; return cnt;
   }, buf.toString('base64'));
   let s = 'other';
   if (f.sky > 0.08) s = 'level';
-  else if (f.cream > 0.5) s = f.magenta > 0.005 || f.teal > 0.005 ? 'select' : 'title';
+  else if (f.cream > 0.5) s = f.other > 0.006 ? 'select' : 'title';
   else if (f.red > 0.5) s = 'gameover';
   else if (f.brown > 0.5) s = 'street';
   else if (f.teal > 0.5) s = 'ending';
   else if (f.dark > 0.5) s = 'splash';
-  return { s, f, sprite: f.magenta > 0.005 ? 'sterling' : f.teal > 0.005 ? 'juniper' : null };
+  return { s, f, sprite: f.other > 0.006 ? f.sig : null };
 }
 const press = async (k, ms = 400) => { await pg.keyboard.down(k); await pg.waitForTimeout(ms); await pg.keyboard.up(k); };
 const seen = []; let n = 0;

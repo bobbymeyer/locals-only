@@ -1,0 +1,122 @@
+name	Broker
+health	300
+speed	7
+type	enemy
+shadow	1
+aggression	80
+nodrop	1
+animationscript	data/scripts/anim.c
+icon	data/chars/broker/icon.gif
+
+anim idle
+	loop	1
+	delay	14
+	offset	64 127
+	bbox	40 28 48 96
+	frame	data/chars/broker/idle0.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/idle1.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/idle2.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/idle3.gif
+
+anim walk
+	loop	1
+	delay	9
+	offset	64 127
+	bbox	40 28 48 96
+	frame	data/chars/broker/walk0.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/walk1.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/walk2.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/walk3.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/walk4.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/walk5.gif
+
+anim attack1
+	loop	0
+	delay	8
+	offset	64 127
+	bbox	40 28 48 96
+	frame	data/chars/broker/sign_swing0.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/sign_swing1.gif
+	bbox	40 28 48 96
+	attack	84 36 40 30 14 1
+	frame	data/chars/broker/sign_swing2.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/sign_swing3.gif
+	bbox	40 28 48 96
+	attack	0 0 0 0 0
+	frame	data/chars/broker/sign_swing4.gif
+
+anim attack2
+	loop	0
+	delay	6
+	offset	64 127
+	bbox	40 28 48 96
+	frame	data/chars/broker/charge0.gif
+	bbox	40 28 48 96
+	attack	70 40 40 50 12 1
+	move	5
+	frame	data/chars/broker/charge1.gif
+	bbox	40 28 48 96
+	move	5
+	frame	data/chars/broker/charge2.gif
+	bbox	40 28 48 96
+	move	3
+	frame	data/chars/broker/charge3.gif
+
+anim attack3
+	loop	0
+	delay	14
+	offset	64 127
+	bbox	40 28 48 96
+	frame	data/chars/broker/call_in0.gif
+	bbox	40 28 48 96
+	@cmd	callin
+	frame	data/chars/broker/call_in1.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/call_in2.gif
+
+anim pain
+	loop	0
+	delay	8
+	offset	64 127
+	bbox	40 28 48 96
+	frame	data/chars/broker/hurt0.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/hurt1.gif
+
+anim fall
+	loop	0
+	delay	9
+	offset	64 127
+	frame	data/chars/broker/knockdown0.gif
+	frame	data/chars/broker/knockdown1.gif
+	frame	data/chars/broker/knockdown2.gif
+	frame	data/chars/broker/knockdown3.gif
+
+anim rise
+	loop	0
+	delay	12
+	offset	64 127
+	bbox	40 28 48 96
+	frame	data/chars/broker/knockdown3.gif
+	bbox	40 28 48 96
+	frame	data/chars/broker/knockdown4.gif
+
+anim death
+	loop	0
+	delay	9
+	offset	64 127
+	frame	data/chars/broker/knockdown0.gif
+	frame	data/chars/broker/knockdown1.gif
+	frame	data/chars/broker/knockdown2.gif
+	frame	data/chars/broker/knockdown3.gif
+

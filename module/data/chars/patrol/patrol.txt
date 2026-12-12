@@ -1,0 +1,65 @@
+name	Patrol
+type	none
+shadow	0
+speed	10
+animationscript	data/scripts/anim.c
+
+anim idle
+	loop	0
+	offset	64 95
+	delay	5
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	6
+	frame	data/chars/patrol/car0.gif
+	move	0
+	offset	48 95
+	delay	10
+	frame	data/chars/patrol/idle0.gif
+	@cmd	flares 30
+	frame	data/chars/patrol/flare0.gif
+	frame	data/chars/patrol/flare1.gif
+	frame	data/chars/patrol/flare2.gif
+	frame	data/chars/patrol/idle1.gif
+	@cmd	patrolgone
+	frame	data/chars/patrol/idle2.gif

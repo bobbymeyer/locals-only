@@ -1,0 +1,109 @@
+name	Surfer
+health	30
+speed	8
+type	enemy
+shadow	1
+aggression	60
+animationscript	data/scripts/anim.c
+
+anim idle
+	loop	1
+	delay	14
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/surfer/idle0.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/idle1.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/idle2.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/idle3.gif
+
+anim walk
+	loop	1
+	delay	9
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/surfer/walk0.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/walk1.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/walk2.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/walk3.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/walk4.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/walk5.gif
+
+anim attack1
+	loop	0
+	delay	8
+	offset	48 95
+	sound	data/sounds/whiff.wav
+	bbox	30 22 36 72
+	frame	data/chars/surfer/attack0.gif
+	bbox	30 22 36 72
+	attack	56 28 30 24 6
+	frame	data/chars/surfer/attack1.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/attack2.gif
+	bbox	30 22 36 72
+	attack	0 0 0 0 0
+	frame	data/chars/surfer/attack3.gif
+
+anim pain
+	loop	0
+	delay	8
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/surfer/hurt0.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/hurt1.gif
+
+anim grabbed
+	loop	0
+	delay	10
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/surfer/grab0.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/grab1.gif
+
+anim fall
+	loop	0
+	delay	9
+	offset	48 95
+	frame	data/chars/surfer/knockdown0.gif
+	frame	data/chars/surfer/knockdown1.gif
+	frame	data/chars/surfer/knockdown2.gif
+	frame	data/chars/surfer/knockdown3.gif
+
+anim rise
+	loop	0
+	delay	12
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/surfer/knockdown3.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/knockdown4.gif
+
+anim death
+	loop	0
+	delay	9
+	offset	48 95
+	frame	data/chars/surfer/knockdown0.gif
+	frame	data/chars/surfer/knockdown1.gif
+	frame	data/chars/surfer/knockdown2.gif
+	frame	data/chars/surfer/knockdown3.gif
+
+anim spawn
+	loop	0
+	delay	18
+	offset	48 95
+	bbox	30 22 36 72
+	@cmd	bubble
+	frame	data/chars/surfer/shout0.gif
+	bbox	30 22 36 72
+	frame	data/chars/surfer/shout1.gif
+

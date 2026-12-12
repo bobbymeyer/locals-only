@@ -1,0 +1,99 @@
+name	Rancher
+health	45
+speed	6
+type	enemy
+shadow	1
+aggression	60
+animationscript	data/scripts/anim.c
+
+anim idle
+	loop	1
+	delay	14
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/rancher/idle0.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/idle1.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/idle2.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/idle3.gif
+
+anim walk
+	loop	1
+	delay	9
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/rancher/walk0.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/walk1.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/walk2.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/walk3.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/walk4.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/walk5.gif
+
+anim attack1
+	loop	0
+	delay	8
+	offset	48 95
+	sound	data/sounds/whiff.wav
+	bbox	30 22 36 72
+	frame	data/chars/rancher/attack0.gif
+	bbox	30 22 36 72
+	attack	56 28 30 24 9
+	frame	data/chars/rancher/attack1.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/attack2.gif
+	bbox	30 22 36 72
+	attack	0 0 0 0 0
+	frame	data/chars/rancher/attack3.gif
+
+anim pain
+	loop	0
+	delay	8
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/rancher/hurt0.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/hurt1.gif
+
+anim grabbed
+	loop	0
+	delay	10
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/rancher/grab0.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/grab1.gif
+
+anim fall
+	loop	0
+	delay	9
+	offset	48 95
+	frame	data/chars/rancher/knockdown0.gif
+	frame	data/chars/rancher/knockdown1.gif
+	frame	data/chars/rancher/knockdown2.gif
+	frame	data/chars/rancher/knockdown3.gif
+
+anim rise
+	loop	0
+	delay	12
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/rancher/knockdown3.gif
+	bbox	30 22 36 72
+	frame	data/chars/rancher/knockdown4.gif
+
+anim death
+	loop	0
+	delay	9
+	offset	48 95
+	frame	data/chars/rancher/knockdown0.gif
+	frame	data/chars/rancher/knockdown1.gif
+	frame	data/chars/rancher/knockdown2.gif
+	frame	data/chars/rancher/knockdown3.gif
+

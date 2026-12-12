@@ -6,7 +6,7 @@
 
 Run with .tools/venv/bin/python (needs Pillow). Placeholder art is drawn here, nothing is copied from any game.
 """
-import argparse, io, shutil, subprocess, zipfile
+import argparse, io, os, shutil, subprocess, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -78,8 +78,6 @@ def make_art(dst):
         gif(sh, s / "sprites" / f"shadow{i}.gif")
     # hero: magenta block, 32x64 frames; boss: 64x96 orange; dummy: green
     for name, w, h, col, frames in (
-        ("sterling", 32, 64, 6, ("idle1", "idle2", "walk1", "walk2", "walk3")),
-        ("juniper", 32, 64, 11, ("idle1", "idle2", "walk1", "walk2", "walk3")),
         ("biter", 32, 64, 12, ("idle1",)),
         ("dummy", 32, 64, 7, ("idle1",)),
         ("testboss", 64, 96, 8, ("idle1",)),
@@ -89,8 +87,6 @@ def make_art(dst):
             if fr.startswith("walk") or fr == "idle2":
                 ImageDraw.Draw(im).rectangle([2, h - 6 - (i % 3) * 2, w - 3, h - 1], fill=9)
             gif(im, s / "chars" / name / f"{fr}.gif")
-    for name, col in (("sterling", 10), ("juniper", 5)):   # white icons: the check tools look for the magenta fighter, so the HUD icon must not be magenta
-        im = new_p((32, 32)); ImageDraw.Draw(im).rectangle([0, 0, 31, 31], fill=col); gif(im, s / "chars" / name / "icon.gif")
     for n, (ground, lines) in SCENES.items():
         gif(card(ground, lines), s / "scenes" / f"{n}.gif", duration=60000 if n in HOLD_CARDS else 3000)
     for n, label in (("logo", "LOCALS ONLY"), ("titleb", "LOCALS ONLY"), ("title", "LOCALS ONLY"), ("select", "SELECT"), ("loading", "LOADING"),
@@ -133,7 +129,7 @@ spawn1	40 200 0
 spawn	TestBoss
 boss	1
 health	60
-coords	220 200
+coords	300 200
 at	0
 """
 
@@ -215,6 +211,63 @@ void main()
 }
 """
 
+ROSTER_SET = """# ROSTER CHECK BUILD ONLY (phase 6b). Never shipped.
+set	Roster
+skipselect	__HERO__
+file	data/levels/roster.txt
+"""
+# One arena: a Surfer (shouts, with the bubble), a Runner, a Rancher, then the Broker. Low health so a few punches kill.
+ROSTER_LEVEL = """bglayer	data/bgs/test/sky.gif	0.5 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
+panel	data/bgs/test/panel.gif
+order	a
+updatescript	data/scripts/roster.c
+music	data/music/ojai.ogg
+spawn1	40 200 0
+
+spawn	Surfer
+health	12
+coords	150 200
+at	0
+
+spawn	Runner
+health	12
+coords	240 190
+at	0
+
+spawn	Rancher
+health	12
+coords	300 210
+at	0
+
+spawn	Broker
+boss	1
+health	40
+coords	420 200
+at	0
+"""
+
+ROSTER_SCRIPT = """// ROSTER CHECK BUILD ONLY. Logs every entity's name, health and animation id once a second so scripts/check_roster.mjs can see damage and death.
+void main()
+{
+    int n = getlocalvar("n");
+    if (n == NULL()) { n = 0; }
+    n++;
+    setlocalvar("n", n);
+    if (n % 15 == 0)
+    {
+        int i;
+        for (i = 0; i < openborvariant("ent_max"); i++)
+        {
+            void e = getentity(i);
+            if (getentityproperty(e, "exists"))
+            {
+                log("ROSTER " + n + " " + getentityproperty(e, "name") + " hp=" + getentityproperty(e, "health") + " anim=" + getentityproperty(e, "animationid") + " x=" + getentityproperty(e, "x") + "\\n");
+            }
+        }
+    }
+}
+"""
+
 def build(debug):
     variant = debug if isinstance(debug, str) else None
     debug = debug is True
@@ -232,7 +285,11 @@ def build(debug):
         (stage / "data" / "levels" / "debug_boss.txt").write_text(DEBUG_LEVEL)
         hero = stage / "data" / "chars" / "sterling" / "sterling.txt"
         hero.write_text(hero.read_text().replace("health\t100\n", "health\t100000\n"))
-    if variant:
+    if variant == "roster":
+        (stage / "data" / "levels.txt").write_text(ROSTER_SET.replace("__HERO__", os.environ.get("ROSTER_HERO", "Sterling")))
+        (stage / "data" / "levels" / "roster.txt").write_text(ROSTER_LEVEL)
+        (stage / "data" / "scripts" / "roster.c").write_text(ROSTER_SCRIPT)
+    elif variant:
         (stage / "data" / "levels.txt").write_text(FLOW_WIN if variant == "win" else FLOW_LOSE)
         (stage / "data" / "levels" / f"flow_{variant}.txt").write_text(FLOW_WIN_LEVEL if variant == "win" else FLOW_LOSE_LEVEL)
         if variant == "win":
@@ -252,5 +309,5 @@ def build(debug):
     print("built", out)
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose", "roster"])
     a = ap.parse_args(); build(a.flow or a.debug)

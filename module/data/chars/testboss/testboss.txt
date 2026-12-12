@@ -1,6 +1,6 @@
 name	TestBoss
 health	60
-speed	5
+speed	0
 type	enemy
 shadow	1
 

@@ -5,40 +5,179 @@ type	player
 shadow	1
 nolife	1
 icon	data/chars/sterling/icon.gif
+mp	100
+jumpheight	3.5
+atchain	1 2 3
+grabdistance	34
+animationscript	data/scripts/anim.c
 
 anim idle
 	loop	1
-	delay	12
-	offset	16 60
-	bbox	4 4 24 56
+	delay	14
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/sterling/idle0.gif
+	bbox	30 22 36 72
 	frame	data/chars/sterling/idle1.gif
+	bbox	30 22 36 72
 	frame	data/chars/sterling/idle2.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/idle3.gif
 
 anim walk
 	loop	1
 	delay	8
-	offset	16 60
-	bbox	4 4 24 56
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/sterling/walk0.gif
+	bbox	30 22 36 72
 	frame	data/chars/sterling/walk1.gif
+	bbox	30 22 36 72
 	frame	data/chars/sterling/walk2.gif
+	bbox	30 22 36 72
 	frame	data/chars/sterling/walk3.gif
-	frame	data/chars/sterling/walk2.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/walk4.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/walk5.gif
 
 anim attack1
 	loop	0
 	delay	6
-	offset	16 60
-	bbox	4 4 24 56
-	attack	20 8 28 40 5
+	offset	48 95
 	sound	data/sounds/hit.wav
-	frame	data/chars/sterling/idle2.gif
-	frame	data/chars/sterling/idle1.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/punch10.gif
+	bbox	30 22 36 72
+	attack	56 28 30 22 6
+	frame	data/chars/sterling/punch11.gif
+	bbox	30 22 36 72
+	attack	0 0 0 0 0
+	frame	data/chars/sterling/punch12.gif
+
+anim attack2
+	loop	0
+	delay	6
+	offset	48 95
+	sound	data/sounds/hit.wav
+	bbox	30 22 36 72
+	frame	data/chars/sterling/punch20.gif
+	bbox	30 22 36 72
+	attack	58 28 30 22 8
+	frame	data/chars/sterling/punch21.gif
+	bbox	30 22 36 72
+	attack	0 0 0 0 0
+	frame	data/chars/sterling/punch22.gif
+
+anim attack3
+	loop	0
+	delay	7
+	offset	48 95
+	sound	data/sounds/knockdown.wav
+	bbox	30 22 36 72
+	frame	data/chars/sterling/punch30.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/punch31.gif
+	bbox	30 22 36 72
+	attack	58 26 34 26 12 1
+	frame	data/chars/sterling/punch32.gif
+	bbox	30 22 36 72
+	attack	0 0 0 0 0
+	frame	data/chars/sterling/punch33.gif
+
+anim jump
+	loop	0
+	delay	10
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/sterling/jump0.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/jump1.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/jump2.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/jump3.gif
+
+anim jumpattack
+	loop	0
+	delay	20
+	offset	48 95
+	bbox	30 22 36 72
+	attack	56 30 30 26 8 1
+	frame	data/chars/sterling/punch21.gif
+
+anim grab
+	loop	0
+	delay	10
+	offset	48 95
+	sound	data/sounds/grab.wav
+	bbox	30 22 36 72
+	frame	data/chars/sterling/grab0.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/grab1.gif
+
+anim grabattack
+	loop	0
+	delay	8
+	offset	48 95
+	sound	data/sounds/hit.wav
+	bbox	30 22 36 72
+	attack	50 28 28 22 5
+	frame	data/chars/sterling/punch11.gif
+	bbox	30 22 36 72
+	attack	0 0 0 0 0
+	frame	data/chars/sterling/punch10.gif
+
+anim throw
+	loop	0
+	delay	8
+	offset	48 95
+	throwframe	2
+	sound	data/sounds/knockdown.wav
+	bbox	30 22 36 72
+	frame	data/chars/sterling/throw0.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/throw1.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/throw2.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/throw3.gif
+
+anim pain
+	loop	0
+	delay	8
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/sterling/hurt0.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/hurt1.gif
+
+anim fall
+	loop	0
+	delay	9
+	offset	48 95
+	sound	data/sounds/knockdown.wav
+	frame	data/chars/sterling/knockdown0.gif
+	frame	data/chars/sterling/knockdown1.gif
+	frame	data/chars/sterling/knockdown2.gif
+	frame	data/chars/sterling/knockdown3.gif
+
+anim rise
+	loop	0
+	delay	12
+	offset	48 95
+	bbox	30 22 36 72
+	frame	data/chars/sterling/knockdown3.gif
+	bbox	30 22 36 72
+	frame	data/chars/sterling/knockdown4.gif
 
 anim special
 	loop	0
-	delay	8
-	offset	16 60
-	bbox	4 4 24 56
+	delay	14
+	offset	48 95
+	energycost	100
 	sound	data/sounds/special.wav
-	frame	data/chars/sterling/idle2.gif
-	frame	data/chars/sterling/idle1.gif
+	@cmd	callpatrol
+	frame	data/chars/sterling/special0.gif
+	frame	data/chars/sterling/special1.gif
+
