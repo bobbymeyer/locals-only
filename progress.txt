@@ -227,3 +227,6 @@ No answered queue rows (CP1 open). Sprite generation still running (pid 66443); 
 
 == 2026-12-11 session 55 ==
 Fixed respawn loop: queue.sh answered matched the "Reply 'answered: ok'" instruction text in the CP1 row; now only the Status cell counts. Sprite generation still running; nothing else unblocked. WAITING written.
+
+== 2026-12-11 session 56 ==
+Acted on answered queue row (images rule): added rule to CLAUDE.md, saved 8 source images into vault images/ and embedded on Outfit Board (M4/M5 use M1 as stand-in until mockups; W3 from issuu page). Row marked done. Sprite generation still running (~138/186); nothing else unblocked.

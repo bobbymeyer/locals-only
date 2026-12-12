@@ -50,3 +50,6 @@ The same paths are in `config.sh`, which `init.sh` and `run.sh` source.
 - VGM renderer: `.tools/bin/vgm2wav` built from libvgm (`.tools/src/libvgm`, commit recorded in progress.txt).
 - Usage: `claude -p --output-format stream-json` emits a `rate_limit_event` with the seven-day utilization; `run.sh` reads it. The status line does not run under `claude -p`.
 - Notifications: `scripts/notify.sh` (ntfy topic in `.state/ntfy_topic`, not committed).
+
+## Reference notes
+- Every art board and note that shows visual reference must embed the actual images (saved in an `images/` folder beside the note, embedded with `![[...]]`), with the source link kept as a caption. Standing rule from Bobby, Dec 11.
