@@ -258,3 +258,6 @@ Acted on answered queue row (option b). Poseguides: yard sign dropped from the B
 
 == 2026-12-12 session 63 ==
 Usage 12% (cap 50). No answered queue rows. Phase 6b: scripts/make_entities.py builds Sterling, Juniper, Surfer, Runner, Rancher, Broker, Patrol (volunteer special) and Bubble ("Locals only!") from the phase 6 sheets, committed under module/data/chars. check_roster.mjs (roster check build) passes for both fighters: every enemy takes damage and dies, bubble and patrol appear, console clean. Verifier (fresh context) passed the bubble; its other findings were placeholder HUD/backgrounds (phase 7) and a clipped officer, which I fixed (car now rolls further in). Special verified by shot montage. check_flow and check_engine updated for the real sprites and pass. Phase 6b passes = true. Next: phase 7 (level). Noted: engine notes list the 6b findings; attack boxes and speeds are first-pass for phase 7 tuning.
+
+== 2026-12-12 session 64 ==
+No answered queue rows. init.sh ok (14/19 pass). Phase 7 is the next item but the roadmap gates the level text on checkpoint 1 (Ask Queue row open), so it is blocked, and every other v1 item is done or depends on it. No engine/flow/audio/deploy work left. WAITING written.
