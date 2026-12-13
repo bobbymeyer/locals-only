@@ -30,7 +30,8 @@ for f in sorted(os.listdir(D)):
         tb = m.copy(); tb[:top + int(.18 * H)] = False; tb[top + int(.53 * H):] = False
         lb = m.copy(); lb[:top + int(.6 * H)] = False; lb[top + int(.92 * H):] = False
         legs = sub[lb][:, :3]; lum = float(legs.mean()) if len(legs) else 255.; fill = lb.sum() / max(1, (Wd * int(.32 * H)))
-        rows.append((a, i, H, sub[hb][:, :3].mean(0), sub[tb][:, :3].mean(0), lum, fill))
+        hp = sub[hb][:, :3]; bleach = float(((hp.min(1) > 185) & ((hp.max(1) - hp.min(1)) < 45)).mean()) if len(hp) else 0.
+        rows.append((a, i, H, sub[hb][:, :3].mean(0), sub[tb][:, :3].mean(0), lum, fill, bleach))
 heads = np.array([r[3] for r in rows]); torsos = np.array([r[4] for r in rows])
 mh, mt = np.median(heads, 0), np.median(torsos, 0)
 dh = np.linalg.norm(heads - mh, axis=1); dt = np.linalg.norm(torsos - mt, axis=1)
@@ -38,8 +39,8 @@ standing = [r[2] for r in rows if r[0] in ("idle", "walk")]
 spread = (max(standing) - min(standing)) / np.median(standing)
 print(f"{ch}: {len(rows)} frames, head dev max {dh.max():.1f} mean {dh.mean():.1f}, torso dev max {dt.max():.1f} mean {dt.mean():.1f}, standing height spread {spread:.2f}")
 if '-v' in sys.argv:
-    for r, d in zip(rows, dh): print(r[0], r[1], 'head %.0f' % d, 'leg lum %.0f fill %.2f' % (r[5], r[6]))
-HEAD_DEV = float(os.environ.get('HEAD_DEV', 45)); LEG_LUM = float(os.environ.get('LEG_LUM', 170)); LEG_FILL = float(os.environ.get('LEG_FILL', 0.12))
-bad = [(r[0], r[1]) for r, a, b in zip(rows, dh, dt) if a > HEAD_DEV or b > 70 or r[5] > LEG_LUM or r[6] < LEG_FILL]
+    for r, d in zip(rows, dh): print(r[0], r[1], 'head %.0f' % d, 'leg lum %.0f fill %.2f bleach %.2f' % (r[5], r[6], r[7]))
+HEAD_DEV = float(os.environ.get('HEAD_DEV', 45)); LEG_LUM = float(os.environ.get('LEG_LUM', 170)); LEG_FILL = float(os.environ.get('LEG_FILL', 0.12)); FACE_BLEACH = float(os.environ.get('FACE_BLEACH', 0.06))   # face guard (wo-1)
+bad = [(r[0], r[1]) for r, a, b in zip(rows, dh, dt) if a > HEAD_DEV or b > 70 or r[5] > LEG_LUM or r[6] < LEG_FILL or r[7] > FACE_BLEACH]
 if bad or spread > 0.12: print("FAIL", bad, spread); sys.exit(1)
 print("ok")

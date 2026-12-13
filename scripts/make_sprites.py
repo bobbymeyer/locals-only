@@ -81,6 +81,19 @@ def prompt(ch, a, flat=False, i=0):
                 "flat colors, limited palette, bold dark outline, pixel art, " + CAR_LOOK)
     return STYLE + f"{look}, {ANIM_WORDS[a]}"
 
+FACE_GUARD = {"sterling"}   # wo-1: chars whose frames get the bleached-face check (limit below)
+BLEACH_MAX = 0.05; GUARD_TRIES = 6
+
+def head_bleach(rig, a, i, man, raw):
+    """Fraction of near-white, unsaturated pixels in the head band (top 18%) of the keyed figure. Good frames 0.00-0.01,
+    white-blown faces 0.13-0.25. None for a body lying flat."""
+    _, m = guide_frame(rig, a, i, man)
+    f = np.asarray(key(raw, m, fsize(rig, a, man))).astype(int); mk = f[..., 3] > 0; yy, xx = np.where(mk)
+    H = yy.max() - yy.min() + 1
+    if (xx.max() - xx.min()) > 1.5 * H: return None
+    mk[yy.min() + int(.18 * H):] = False; px = f[mk][:, :3]
+    return float(((px.min(1) > 185) & ((px.max(1) - px.min(1)) < 45)).mean()) if len(px) else 0.0
+
 def gen(man, only):
     todo = list(jobs(man, only)); print(len(todo), "frames")
     for n, (ch, rig, a, i) in enumerate(todo):
@@ -93,7 +106,14 @@ def gen(man, only):
         if g.width != g.height:   # non-square frame (the car): pad, don't stretch
             q = Image.new("RGB", (max(g.size),) * 2, BG); q.paste(g, (0, q.height - g.height)); g = q
         name = B.upload(g.resize((WORK, WORK), Image.NEAREST), f"sprite_{ch}.png")
-        out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a, lying(rig, a, i, man), i), *LORA)); out.save(d)
+        base = B.SEED
+        for k in range(GUARD_TRIES if ch in FACE_GUARD else 1):   # face guard: reseed until the face is not white-blown
+            B.SEED = base + 1000 * k
+            out = B.run(B.workflow(name, (WORK, WORK), DENOISE, prompt(ch, a, lying(rig, a, i, man), i) + (", natural tanned skin tone on face and hands, full colour, not white, not pale" if k >= 2 else ""), *LORA))
+            hb = head_bleach(rig, a, i, man, out.convert("RGB")) if ch in FACE_GUARD else None
+            print(f"   try {k} seed {B.SEED} head_bleach {hb}", flush=True)
+            if hb is None or hb <= BLEACH_MAX: break
+        B.SEED = base; out.save(d)
         print(f"[{n+1}/{len(todo)}] {ch} {a} {i}", flush=True)
 
 def key(raw, mask, frame, strict=False):
