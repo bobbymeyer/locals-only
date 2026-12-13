@@ -4,5 +4,5 @@ set	Locals Only
 lives	1
 credits	0
 z	168 224
-file	data/levels/test.txt
+file	data/levels/ojai.txt
 scene	data/scenes/ending.txt

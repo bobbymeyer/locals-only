@@ -268,6 +268,35 @@ void main()
 }
 """
 
+OJAI_SET = """# OJAI CHECK BUILD ONLY (phase 7). Never shipped. The real level, an invincible Sterling, a script that logs scroll and entities.
+set	OjaiCheck
+skipselect	Sterling
+z	168 224
+file	data/levels/ojai.txt
+"""
+OJAI_SCRIPT = """// OJAI CHECK BUILD ONLY. Logs the camera x and every entity's name, health and x four times a second so scripts/check_level.mjs can follow the run.
+void main()
+{
+    int n = getlocalvar("n");
+    if (n == NULL()) { n = 0; }
+    n++;
+    setlocalvar("n", n);
+    if (n % 15 == 0)
+    {
+        int i;
+        log("OJAI " + n + " cam xpos=" + openborvariant("xpos") + "\\n");
+        for (i = 0; i < openborvariant("ent_max"); i++)
+        {
+            void e = getentity(i);
+            if (getentityproperty(e, "exists"))
+            {
+                log("OJAI " + n + " " + getentityproperty(e, "name") + " hp=" + getentityproperty(e, "health") + " x=" + getentityproperty(e, "x") + " z=" + getentityproperty(e, "z") + "\\n");
+            }
+        }
+    }
+}
+"""
+
 def build(debug):
     variant = debug if isinstance(debug, str) else None
     debug = debug is True
@@ -289,6 +318,13 @@ def build(debug):
         (stage / "data" / "levels.txt").write_text(ROSTER_SET.replace("__HERO__", os.environ.get("ROSTER_HERO", "Sterling")))
         (stage / "data" / "levels" / "roster.txt").write_text(ROSTER_LEVEL)
         (stage / "data" / "scripts" / "roster.c").write_text(ROSTER_SCRIPT)
+    elif variant == "ojai":
+        (stage / "data" / "levels.txt").write_text(OJAI_SET)
+        lv = stage / "data" / "levels" / "ojai.txt"
+        lv.write_text(lv.read_text().replace("data/scripts/card.c", "data/scripts/ojai_log.c"))
+        (stage / "data" / "scripts" / "ojai_log.c").write_text(OJAI_SCRIPT)
+        hero = stage / "data" / "chars" / "sterling" / "sterling.txt"
+        hero.write_text(hero.read_text().replace("health\t100\n", "health\t100000\n"))
     elif variant:
         (stage / "data" / "levels.txt").write_text(FLOW_WIN if variant == "win" else FLOW_LOSE)
         (stage / "data" / "levels" / f"flow_{variant}.txt").write_text(FLOW_WIN_LEVEL if variant == "win" else FLOW_LOSE_LEVEL)
@@ -309,5 +345,5 @@ def build(debug):
     print("built", out)
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose", "roster"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose", "roster", "ojai"])
     a = ap.parse_args(); build(a.flow or a.debug)

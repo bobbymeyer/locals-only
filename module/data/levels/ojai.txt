@@ -1,0 +1,59 @@
+# Ojai Avenue: three screens of street, then the Broker. Panel 1280 wide, so the camera scrolls 960 px.
+# Lane band comes from `z 168 224` in levels.txt (the plates keep the flat floor in rows 168-240).
+bglayer	data/bgs/ojai/bglayer.gif	0.25 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
+panel	data/bgs/ojai/panel.gif
+order	a
+updatescript	data/scripts/card.c
+music	data/music/ojai.ogg
+spawn1	40 200 0
+
+# Screen 1: one Surfer, then a Runner.
+spawn	Surfer
+coords	300 200
+at	0
+
+spawn	Runner
+coords	330 180
+at	100
+
+# Screen 2: a Rancher and a Surfer, then a Runner pair.
+spawn	Rancher
+coords	560 205
+at	300
+
+spawn	Surfer
+coords	620 175
+at	300
+
+spawn	Runner
+coords	760 200
+at	420
+
+spawn	Runner
+coords	780 180
+at	420
+
+# Screen 3: a Rancher and a Surfer, then the last Surfer and Rancher before the boss gate.
+spawn	Rancher
+coords	900 190
+at	560
+
+spawn	Surfer
+coords	940 215
+at	560
+
+spawn	Surfer
+coords	1060 185
+at	680
+
+spawn	Rancher
+coords	1080 210
+at	680
+
+# Boss screen: the camera stops at 960. The Broker walks in; the level ends when he is down.
+wait
+music	data/music/boss.ogg
+spawn	Broker
+boss	1
+coords	1200 200
+at	800
