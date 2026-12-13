@@ -325,6 +325,15 @@ def build(debug):
         (stage / "data" / "scripts" / "ojai_log.c").write_text(OJAI_SCRIPT)
         hero = stage / "data" / "chars" / "sterling" / "sterling.txt"
         hero.write_text(hero.read_text().replace("health\t100\n", "health\t100000\n"))
+    elif variant == "full":
+        # PHASE 10 CHECK BUILD ONLY. The release module unchanged except every fighter is invincible.
+        for hero in (stage / "data" / "chars").glob("*/*.txt"):
+            t = hero.read_text()
+            if hero.parent.name in ("sterling", "juniper") and "health\t100\n" in t:
+                hero.write_text(t.replace("health\t100\n", "health\t100000\n"))
+        # the level timer (99) runs out mid-boss for a bot and ends the run, so the check build has no timer
+        lv = stage / "data" / "levels" / "ojai.txt"
+        lv.write_text("notime\t1\nsettime\t0\n" + lv.read_text())
     elif variant:
         (stage / "data" / "levels.txt").write_text(FLOW_WIN if variant == "win" else FLOW_LOSE)
         (stage / "data" / "levels" / f"flow_{variant}.txt").write_text(FLOW_WIN_LEVEL if variant == "win" else FLOW_LOSE_LEVEL)
@@ -345,5 +354,5 @@ def build(debug):
     print("built", out)
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose", "roster", "ojai"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose", "roster", "ojai", "full"])
     a = ap.parse_args(); build(a.flow or a.debug)
