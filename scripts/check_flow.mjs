@@ -40,12 +40,12 @@ async function classify(save) {
     cnt.other = mc / n; cnt.sig = mc > 200 ? m.map(v => Math.round(v / mc / 40)).join('-') : null; return cnt;
   }, buf.toString('base64'));
   let s = 'other';
-  if (f.sky > 0.08) s = 'level';
-  else if (f.cream > 0.5) s = f.other > 0.006 ? 'select' : 'title';
+  if (f.cream > 0.5) s = f.other > 0.006 ? 'select' : 'title';
   else if (f.red > 0.5) s = 'gameover';
   else if (f.brown > 0.5) s = 'street';
   else if (f.teal > 0.5) s = 'ending';
   else if (f.dark > 0.5) s = 'splash';
+  else if (f.cream < 0.2 && f.dark < 0.5 && f.red < 0.5 && f.brown < 0.5 && f.teal < 0.5) s = 'level'; // real plates: anything that is not one of the flat cards
   return { s, f, sprite: f.other > 0.006 ? f.sig : null };
 }
 const press = async (k, ms = 400) => { await pg.keyboard.down(k); await pg.waitForTimeout(ms); await pg.keyboard.up(k); };

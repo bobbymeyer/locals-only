@@ -274,3 +274,6 @@ Session 67 (cont.): CP1b answered ("Getting closer. Use the arcade side of Ojai 
 
 == 2026-12-12 session 68 ==
 Usage 3% (cap 50). No answered queue rows (check_flow detector ask still open). Phase 9 done: scripts/record_social.mjs records a scripted Ojai run (Playwright video, 960x720), make_social_bg.mjs renders branded backgrounds in Chromium (ffmpeg has no drawtext), make_social.sh cuts reel.mp4 (1080x1920 h264 30fps, ojai music, 30 s), reel-muted.mp4, post-4x5.png, post-square.png into social/ (gitignored). check_social.sh (ffprobe) passes; docs/social.md has caption draft and AI label note. Looked at the reel frame and square post: footage reads well. Next: phase 10 needs phase 8 (passes) and a working flow check; phase 8b waits on 10 and Bobby's yes. No big model used.
+
+== 2026-12-12 session 69 ==
+Acted on answered ask "check_flow.mjs level detector" (ok): level is now any frame that is not a flat card (cream/dark/red/brown/teal) instead of the placeholder sky colour. check_flow.sh passes for release, win and lose. Caveat: transition frames (first load, fade after ending/gameover) can also classify as level, so the check is looser at those points; phase 10's verifier should rely on its screenshots. Row moved to Done. No big model used. Next: phase 10 (final QA).
