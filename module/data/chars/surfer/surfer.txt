@@ -10,30 +10,30 @@ anim idle
 	loop	1
 	delay	14
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	43 26 15 70
 	frame	data/chars/surfer/idle0.gif
-	bbox	30 22 36 72
+	bbox	42 26 15 70
 	frame	data/chars/surfer/idle1.gif
-	bbox	30 22 36 72
+	bbox	42 27 16 69
 	frame	data/chars/surfer/idle2.gif
-	bbox	30 22 36 72
+	bbox	42 26 15 70
 	frame	data/chars/surfer/idle3.gif
 
 anim walk
 	loop	1
 	delay	9
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	34 25 26 71
 	frame	data/chars/surfer/walk0.gif
-	bbox	30 22 36 72
+	bbox	35 27 25 67
 	frame	data/chars/surfer/walk1.gif
-	bbox	30 22 36 72
+	bbox	35 26 25 69
 	frame	data/chars/surfer/walk2.gif
-	bbox	30 22 36 72
+	bbox	34 25 26 71
 	frame	data/chars/surfer/walk3.gif
-	bbox	30 22 36 72
+	bbox	35 27 25 67
 	frame	data/chars/surfer/walk4.gif
-	bbox	30 22 36 72
+	bbox	35 26 25 69
 	frame	data/chars/surfer/walk5.gif
 
 anim attack1
@@ -41,14 +41,15 @@ anim attack1
 	delay	8
 	offset	48 95
 	sound	data/sounds/whiff.wav
-	bbox	30 22 36 72
+	bbox	18 26 33 70
 	frame	data/chars/surfer/attack0.gif
-	bbox	30 22 36 72
-	attack	56 28 30 24 6
+	bbox	34 27 36 68
+	attack	61 38 22 13 6
 	frame	data/chars/surfer/attack1.gif
-	bbox	30 22 36 72
+	bbox	33 29 37 66
+	attack	58 40 22 12 6
 	frame	data/chars/surfer/attack2.gif
-	bbox	30 22 36 72
+	bbox	32 27 36 69
 	attack	0 0 0 0 0
 	frame	data/chars/surfer/attack3.gif
 
@@ -56,18 +57,18 @@ anim pain
 	loop	0
 	delay	8
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	27 27 16 69
 	frame	data/chars/surfer/hurt0.gif
-	bbox	30 22 36 72
+	bbox	25 27 17 69
 	frame	data/chars/surfer/hurt1.gif
 
 anim grabbed
 	loop	0
 	delay	10
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	37 26 37 70
 	frame	data/chars/surfer/grab0.gif
-	bbox	30 22 36 72
+	bbox	32 27 41 69
 	frame	data/chars/surfer/grab1.gif
 
 anim fall
@@ -83,9 +84,9 @@ anim rise
 	loop	0
 	delay	12
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	21 77 71 19
 	frame	data/chars/surfer/knockdown3.gif
-	bbox	30 22 36 72
+	bbox	24 49 54 47
 	frame	data/chars/surfer/knockdown4.gif
 
 anim death
@@ -101,9 +102,9 @@ anim spawn
 	loop	0
 	delay	18
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	44 26 18 70
 	@cmd	bubble
 	frame	data/chars/surfer/shout0.gif
-	bbox	30 22 36 72
+	bbox	42 26 25 70
 	frame	data/chars/surfer/shout1.gif
 

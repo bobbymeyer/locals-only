@@ -10,30 +10,30 @@ anim idle
 	loop	1
 	delay	14
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	45 26 12 70
 	frame	data/chars/runner/idle0.gif
-	bbox	30 22 36 72
+	bbox	45 26 12 70
 	frame	data/chars/runner/idle1.gif
-	bbox	30 22 36 72
+	bbox	45 27 11 69
 	frame	data/chars/runner/idle2.gif
-	bbox	30 22 36 72
+	bbox	45 26 12 70
 	frame	data/chars/runner/idle3.gif
 
 anim walk
 	loop	1
 	delay	9
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	32 25 31 71
 	frame	data/chars/runner/walk0.gif
-	bbox	30 22 36 72
+	bbox	34 26 28 68
 	frame	data/chars/runner/walk1.gif
-	bbox	30 22 36 72
+	bbox	34 26 26 68
 	frame	data/chars/runner/walk2.gif
-	bbox	30 22 36 72
+	bbox	32 25 31 71
 	frame	data/chars/runner/walk3.gif
-	bbox	30 22 36 72
+	bbox	34 26 28 68
 	frame	data/chars/runner/walk4.gif
-	bbox	30 22 36 72
+	bbox	34 26 26 68
 	frame	data/chars/runner/walk5.gif
 
 anim attack1
@@ -41,14 +41,14 @@ anim attack1
 	delay	8
 	offset	48 95
 	sound	data/sounds/whiff.wav
-	bbox	30 22 36 72
+	bbox	24 26 45 68
 	frame	data/chars/runner/attack0.gif
-	bbox	30 22 36 72
-	attack	56 28 30 24 5
+	bbox	30 21 39 66
+	attack	58 30 22 11 5
 	frame	data/chars/runner/attack1.gif
-	bbox	30 22 36 72
+	bbox	30 21 39 66
 	frame	data/chars/runner/attack2.gif
-	bbox	30 22 36 72
+	bbox	26 26 42 70
 	attack	0 0 0 0 0
 	frame	data/chars/runner/attack3.gif
 
@@ -56,18 +56,18 @@ anim pain
 	loop	0
 	delay	8
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	25 27 20 69
 	frame	data/chars/runner/hurt0.gif
-	bbox	30 22 36 72
+	bbox	23 27 20 69
 	frame	data/chars/runner/hurt1.gif
 
 anim grabbed
 	loop	0
 	delay	10
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	38 26 36 70
 	frame	data/chars/runner/grab0.gif
-	bbox	30 22 36 72
+	bbox	38 27 31 68
 	frame	data/chars/runner/grab1.gif
 
 anim fall
@@ -83,9 +83,9 @@ anim rise
 	loop	0
 	delay	12
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	21 82 71 13
 	frame	data/chars/runner/knockdown3.gif
-	bbox	30 22 36 72
+	bbox	29 49 48 47
 	frame	data/chars/runner/knockdown4.gif
 
 anim death

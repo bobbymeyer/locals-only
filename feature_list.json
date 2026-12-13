@@ -246,7 +246,7 @@
       "wo-2-combos"
     ],
     "scope": "v1",
-    "passes": false
+    "passes": true
   },
   {
     "id": "wo-4-ojai-plate",

@@ -38,6 +38,44 @@ def save_gif(im, path):
 def nearest(rgb):
     return min((sum((a - b) ** 2 for a, b in zip(rgb, c)), i) for i, c in enumerate(PAL) if i)[1]
 
+
+# ---- hitboxes follow the sprites (wo-3) ----
+# body box per frame: the torso, i.e. silhouette columns holding at least BODY_COL of the tallest column (thin limbs trimmed).
+# attack box per active frame: from the body's right edge back-off to the silhouette's far right, rows of the pixels out there.
+BODY_COL = 0.2
+def _mask(path):
+    return np.asarray(Image.open(path)) != 0
+
+def silhouette_bbox(m):
+    ys, xs = np.where(m)
+    return (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1) if len(xs) else (0, 0, 0, 0)
+
+def body_box(m):
+    """x y w h of the torso/legs mass of mask m."""
+    cols = m.sum(0)
+    keep = np.where(cols >= BODY_COL * cols.max())[0]
+    x0, x1 = int(keep.min()), int(keep.max()) + 1
+    ys = np.where(m[:, x0:x1].any(1))[0]
+    return x0, int(ys.min()), x1 - x0, int(ys.max()) + 1 - int(ys.min())
+
+def reach_box(m, arm=22, tip=8, pad=3):
+    """x y w h of the striking limb: the rightmost `tip` columns of the silhouette above the feet (rows of the fist, +-pad),
+    reaching back `arm` px. Falls back to None when the fighter has nothing out past the torso."""
+    sx0, sy0, sx1, sy1 = silhouette_bbox(m)
+    upper = m.copy(); upper[sy0 + int(0.65 * (sy1 - sy0)):] = False      # ignore the legs and feet
+    ux0, uy0, ux1, uy1 = silhouette_bbox(upper)
+    bx, by, bw, bh = body_box(m)
+    if ux1 - (bx + bw) < 4:
+        return None
+    ys = np.where(upper[:, ux1 - tip:ux1].any(1))[0]
+    y0, y1 = max(int(ys.min()) - pad, 0), int(ys.max()) + 1 + pad
+    return ux1 - arm, y0, arm, y1 - y0
+
+def charge_box(m):
+    """Shoulder charge: the front half of the torso box."""
+    bx, by, bw, bh = body_box(m)
+    return bx + bw // 2, by, bw - bw // 2 + 6, bh
+
 def slice_sheet(cast, anim, out):
     """Cut sheets/<cast>/<anim>.png into frames (frame width from sprites.json); returns file names."""
     meta = json.load(open(ROOT / "assets-src" / "sprites" / "sprites.json"))["sheets"][f"{cast}/{anim}"]
@@ -72,16 +110,24 @@ def make_bubble(out):
 
 # ---- entity text ----
 def anim(name, frames, delay, off, body=None, attacks=None, extra=(), loop=0, per_frame=None):
-    """frames: gif paths. attacks: {frame_index: 'x y w h dmg [drop]'}. per_frame: {i: [lines before frame]}"""
+    """frames: gif paths. body: truthy -> per-frame torso bbox from the sprite. attacks: {frame_index: 'dmg [drop]'} (box from the
+    sprite's reach on that frame). per_frame: {i: [lines before frame]}"""
     L = [f"anim {name}", f"\tloop\t{loop}", f"\tdelay\t{delay}", f"\toffset\t{off[0]} {off[1]}"]
     L += [f"\t{e}" for e in extra]
     cur = None
     for i, fr in enumerate(frames):
-        if body: L.append(f"\tbbox\t{body}")
+        m = _mask(ROOT / "module" / fr)
+        if body:
+            L.append("\tbbox\t%d %d %d %d" % body_box(m))
         want = (attacks or {}).get(i)
-        if want != cur:
-            L.append(f"\tattack\t{want}" if want else "\tattack\t0 0 0 0 0")
-            cur = want
+        rb = None
+        if want:
+            rb = charge_box(m) if want.startswith("B ") else reach_box(m)
+            want = want.removeprefix("B ")
+        line = "attack\t%d %d %d %d %s" % (*rb, want) if rb else "attack\t0 0 0 0 0"
+        if line != cur and (rb or cur):
+            L.append("\t" + line)
+            cur = line if rb else None
         for ln in (per_frame or {}).get(i, []):
             L.append(f"\t{ln}")
         L.append(f"\tframe\t{fr}")
@@ -107,13 +153,13 @@ def build_fighter(cast, name):
     s = "\n".join(T) + "\n"
     s += anim("idle", f["idle"], 14, F96, BODY, loop=1)
     s += anim("walk", f["walk"], 8, F96, BODY, loop=1)
-    s += anim("attack1", f["punch1"], 9, F96, BODY, {1: "56 28 30 22 6"}, extra=["sound\tdata/sounds/hit.wav"])
-    s += anim("attack2", f["punch2"], 9, F96, BODY, {1: "58 28 30 22 8"}, extra=["sound\tdata/sounds/hit.wav"])
-    s += anim("attack3", f["punch3"], 9, F96, BODY, {2: "58 26 34 26 12 1"}, extra=["sound\tdata/sounds/knockdown.wav"])
+    s += anim("attack1", f["punch1"], 9, F96, BODY, {1: "6"}, extra=["sound\tdata/sounds/hit.wav"])
+    s += anim("attack2", f["punch2"], 9, F96, BODY, {1: "8"}, extra=["sound\tdata/sounds/hit.wav"])
+    s += anim("attack3", f["punch3"], 9, F96, BODY, {2: "12 1"}, extra=["sound\tdata/sounds/knockdown.wav"])
     s += anim("jump", f["jump"], 10, F96, BODY)
-    s += anim("jumpattack", [f["punch2"][1]], 20, F96, BODY, {0: "56 30 30 26 8 1"})
+    s += anim("jumpattack", [f["punch2"][1]], 20, F96, BODY, {0: "8 1"})
     s += anim("grab", f["grab"], 10, F96, BODY, extra=["sound\tdata/sounds/grab.wav"])
-    s += anim("grabattack", [f["punch1"][1], f["punch1"][0]], 8, F96, BODY, {0: "50 28 28 22 5"}, extra=["sound\tdata/sounds/hit.wav"])
+    s += anim("grabattack", [f["punch1"][1], f["punch1"][0]], 8, F96, BODY, {0: "5"}, extra=["sound\tdata/sounds/hit.wav"])
     s += anim("throw", f["throw"], 8, F96, BODY, extra=["throwframe\t2", "sound\tdata/sounds/knockdown.wav"])
     s += anim("pain", f["hurt"], 8, F96, BODY)
     s += anim("fall", f["knockdown"][:4], 9, F96, extra=["sound\tdata/sounds/knockdown.wav"])
@@ -128,7 +174,7 @@ def build_enemy(cast, name, health, speed, atk_dmg, shout=False):
     s = "\n".join(T) + "\n\n"
     s += anim("idle", f["idle"], 14, F96, BODY, loop=1)
     s += anim("walk", f["walk"], 9, F96, BODY, loop=1)
-    s += anim("attack1", f["attack"], 8, F96, BODY, {1: f"56 28 30 24 {atk_dmg}", 2: f"56 28 30 24 {atk_dmg}"}, extra=["sound\tdata/sounds/whiff.wav"])
+    s += anim("attack1", f["attack"], 8, F96, BODY, {1: f"{atk_dmg}", 2: f"{atk_dmg}"}, extra=["sound\tdata/sounds/whiff.wav"])
     s += anim("pain", f["hurt"], 8, F96, BODY)
     s += anim("grabbed", f["grab"], 10, F96, BODY)
     s += anim("fall", f["knockdown"][:4], 9, F96)
@@ -150,8 +196,8 @@ def build_broker():
     s = "\n".join(T) + "\n\n"
     s += anim("idle", f["idle"], 14, F128, BBODY, loop=1)
     s += anim("walk", f["walk"], 9, F128, BBODY, loop=1)
-    s += anim("attack1", f["sign_swing"], 8, F128, BBODY, {2: "84 36 40 30 14 1", 3: "84 36 40 30 14 1"})   # sign swing (haymaker)
-    s += anim("attack2", f["charge"], 6, F128, BBODY, {1: "70 40 40 50 12 1", 2: "70 40 40 50 12 1", 3: "70 40 40 50 12 1"},
+    s += anim("attack1", f["sign_swing"], 8, F128, BBODY, {2: "14 1", 3: "14 1"})   # sign swing (haymaker)
+    s += anim("attack2", f["charge"], 6, F128, BBODY, {1: "B 12 1", 2: "B 12 1", 3: "B 12 1"},
               per_frame={1: ["move\t5"], 2: ["move\t5"], 3: ["move\t3"]})                                    # shoulder charge
     s += anim("attack3", f["call_in"], 14, F128, BBODY, per_frame={1: ["@cmd\tcallin"]})                     # calls in two enemies
     s += anim("pain", f["hurt"], 8, F128, BBODY)

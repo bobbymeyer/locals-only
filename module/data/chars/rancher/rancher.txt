@@ -10,30 +10,30 @@ anim idle
 	loop	1
 	delay	14
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	39 26 21 70
 	frame	data/chars/rancher/idle0.gif
-	bbox	30 22 36 72
+	bbox	39 26 21 70
 	frame	data/chars/rancher/idle1.gif
-	bbox	30 22 36 72
+	bbox	39 27 21 69
 	frame	data/chars/rancher/idle2.gif
-	bbox	30 22 36 72
+	bbox	39 26 21 70
 	frame	data/chars/rancher/idle3.gif
 
 anim walk
 	loop	1
 	delay	9
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	35 26 25 70
 	frame	data/chars/rancher/walk0.gif
-	bbox	30 22 36 72
+	bbox	32 26 28 68
 	frame	data/chars/rancher/walk1.gif
-	bbox	30 22 36 72
+	bbox	32 26 29 69
 	frame	data/chars/rancher/walk2.gif
-	bbox	30 22 36 72
+	bbox	35 26 25 70
 	frame	data/chars/rancher/walk3.gif
-	bbox	30 22 36 72
+	bbox	32 26 28 68
 	frame	data/chars/rancher/walk4.gif
-	bbox	30 22 36 72
+	bbox	32 26 29 69
 	frame	data/chars/rancher/walk5.gif
 
 anim attack1
@@ -41,14 +41,15 @@ anim attack1
 	delay	8
 	offset	48 95
 	sound	data/sounds/whiff.wav
-	bbox	30 22 36 72
+	bbox	19 17 46 79
 	frame	data/chars/rancher/attack0.gif
-	bbox	30 22 36 72
-	attack	56 28 30 24 9
+	bbox	31 23 37 73
+	attack	63 35 22 14 9
 	frame	data/chars/rancher/attack1.gif
-	bbox	30 22 36 72
+	bbox	29 28 42 68
+	attack	65 40 22 14 9
 	frame	data/chars/rancher/attack2.gif
-	bbox	30 22 36 72
+	bbox	27 27 42 69
 	attack	0 0 0 0 0
 	frame	data/chars/rancher/attack3.gif
 
@@ -56,18 +57,18 @@ anim pain
 	loop	0
 	delay	8
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	26 27 19 69
 	frame	data/chars/rancher/hurt0.gif
-	bbox	30 22 36 72
+	bbox	25 27 18 69
 	frame	data/chars/rancher/hurt1.gif
 
 anim grabbed
 	loop	0
 	delay	10
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	32 26 52 70
 	frame	data/chars/rancher/grab0.gif
-	bbox	30 22 36 72
+	bbox	31 27 49 69
 	frame	data/chars/rancher/grab1.gif
 
 anim fall
@@ -83,9 +84,9 @@ anim rise
 	loop	0
 	delay	12
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	20 79 75 17
 	frame	data/chars/rancher/knockdown3.gif
-	bbox	30 22 36 72
+	bbox	25 49 55 47
 	frame	data/chars/rancher/knockdown4.gif
 
 anim death

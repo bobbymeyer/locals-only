@@ -15,30 +15,30 @@ anim idle
 	loop	1
 	delay	14
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	42 26 15 70
 	frame	data/chars/juniper/idle0.gif
-	bbox	30 22 36 72
+	bbox	43 26 15 70
 	frame	data/chars/juniper/idle1.gif
-	bbox	30 22 36 72
+	bbox	43 27 15 69
 	frame	data/chars/juniper/idle2.gif
-	bbox	30 22 36 72
+	bbox	43 26 15 70
 	frame	data/chars/juniper/idle3.gif
 
 anim walk
 	loop	1
 	delay	8
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	32 25 28 71
 	frame	data/chars/juniper/walk0.gif
-	bbox	30 22 36 72
+	bbox	34 26 26 68
 	frame	data/chars/juniper/walk1.gif
-	bbox	30 22 36 72
+	bbox	33 26 27 69
 	frame	data/chars/juniper/walk2.gif
-	bbox	30 22 36 72
+	bbox	32 25 28 71
 	frame	data/chars/juniper/walk3.gif
-	bbox	30 22 36 72
+	bbox	34 26 26 68
 	frame	data/chars/juniper/walk4.gif
-	bbox	30 22 36 72
+	bbox	33 26 27 69
 	frame	data/chars/juniper/walk5.gif
 
 anim attack1
@@ -46,12 +46,12 @@ anim attack1
 	delay	9
 	offset	48 95
 	sound	data/sounds/hit.wav
-	bbox	30 22 36 72
+	bbox	30 26 36 70
 	frame	data/chars/juniper/punch10.gif
-	bbox	30 22 36 72
-	attack	56 28 30 22 6
+	bbox	33 27 34 68
+	attack	58 35 22 10 6
 	frame	data/chars/juniper/punch11.gif
-	bbox	30 22 36 72
+	bbox	33 27 34 68
 	attack	0 0 0 0 0
 	frame	data/chars/juniper/punch12.gif
 
@@ -60,12 +60,12 @@ anim attack2
 	delay	9
 	offset	48 95
 	sound	data/sounds/hit.wav
-	bbox	30 22 36 72
+	bbox	29 26 37 70
 	frame	data/chars/juniper/punch20.gif
-	bbox	30 22 36 72
-	attack	58 28 30 22 8
+	bbox	33 27 34 68
+	attack	58 35 22 11 8
 	frame	data/chars/juniper/punch21.gif
-	bbox	30 22 36 72
+	bbox	33 27 34 68
 	attack	0 0 0 0 0
 	frame	data/chars/juniper/punch22.gif
 
@@ -74,14 +74,14 @@ anim attack3
 	delay	9
 	offset	48 95
 	sound	data/sounds/knockdown.wav
-	bbox	30 22 36 72
+	bbox	16 26 37 70
 	frame	data/chars/juniper/punch30.gif
-	bbox	30 22 36 72
+	bbox	32 26 38 70
 	frame	data/chars/juniper/punch31.gif
-	bbox	30 22 36 72
-	attack	58 26 34 26 12 1
+	bbox	31 28 35 65
+	attack	57 36 22 11 12 1
 	frame	data/chars/juniper/punch32.gif
-	bbox	30 22 36 72
+	bbox	31 28 35 65
 	attack	0 0 0 0 0
 	frame	data/chars/juniper/punch33.gif
 
@@ -89,21 +89,21 @@ anim jump
 	loop	0
 	delay	10
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	43 31 22 61
 	frame	data/chars/juniper/jump0.gif
-	bbox	30 22 36 72
+	bbox	39 6 26 64
 	frame	data/chars/juniper/jump1.gif
-	bbox	30 22 36 72
+	bbox	36 15 28 67
 	frame	data/chars/juniper/jump2.gif
-	bbox	30 22 36 72
+	bbox	34 24 26 70
 	frame	data/chars/juniper/jump3.gif
 
 anim jumpattack
 	loop	0
 	delay	20
 	offset	48 95
-	bbox	30 22 36 72
-	attack	56 30 30 26 8 1
+	bbox	33 27 34 68
+	attack	58 35 22 11 8 1
 	frame	data/chars/juniper/punch21.gif
 
 anim grab
@@ -111,9 +111,9 @@ anim grab
 	delay	10
 	offset	48 95
 	sound	data/sounds/grab.wav
-	bbox	30 22 36 72
+	bbox	38 26 28 70
 	frame	data/chars/juniper/grab0.gif
-	bbox	30 22 36 72
+	bbox	33 27 34 68
 	frame	data/chars/juniper/grab1.gif
 
 anim grabattack
@@ -121,10 +121,10 @@ anim grabattack
 	delay	8
 	offset	48 95
 	sound	data/sounds/hit.wav
-	bbox	30 22 36 72
-	attack	50 28 28 22 5
+	bbox	33 27 34 68
+	attack	58 35 22 10 5
 	frame	data/chars/juniper/punch11.gif
-	bbox	30 22 36 72
+	bbox	30 26 36 70
 	attack	0 0 0 0 0
 	frame	data/chars/juniper/punch10.gif
 
@@ -134,22 +134,22 @@ anim throw
 	offset	48 95
 	throwframe	2
 	sound	data/sounds/knockdown.wav
-	bbox	30 22 36 72
+	bbox	31 26 30 70
 	frame	data/chars/juniper/throw0.gif
-	bbox	30 22 36 72
+	bbox	28 25 31 71
 	frame	data/chars/juniper/throw1.gif
-	bbox	30 22 36 72
+	bbox	30 28 34 67
 	frame	data/chars/juniper/throw2.gif
-	bbox	30 22 36 72
+	bbox	33 26 32 70
 	frame	data/chars/juniper/throw3.gif
 
 anim pain
 	loop	0
 	delay	8
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	25 27 19 69
 	frame	data/chars/juniper/hurt0.gif
-	bbox	30 22 36 72
+	bbox	24 27 18 69
 	frame	data/chars/juniper/hurt1.gif
 
 anim fall
@@ -166,9 +166,9 @@ anim rise
 	loop	0
 	delay	12
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	24 78 68 17
 	frame	data/chars/juniper/knockdown3.gif
-	bbox	30 22 36 72
+	bbox	29 49 48 47
 	frame	data/chars/juniper/knockdown4.gif
 
 anim special

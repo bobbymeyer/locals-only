@@ -15,30 +15,30 @@ anim idle
 	loop	1
 	delay	14
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	40 26 18 70
 	frame	data/chars/sterling/idle0.gif
-	bbox	30 22 36 72
+	bbox	41 26 18 70
 	frame	data/chars/sterling/idle1.gif
-	bbox	30 22 36 72
+	bbox	41 27 17 69
 	frame	data/chars/sterling/idle2.gif
-	bbox	30 22 36 72
+	bbox	41 26 18 70
 	frame	data/chars/sterling/idle3.gif
 
 anim walk
 	loop	1
 	delay	8
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	34 25 25 71
 	frame	data/chars/sterling/walk0.gif
-	bbox	30 22 36 72
+	bbox	31 26 30 68
 	frame	data/chars/sterling/walk1.gif
-	bbox	30 22 36 72
+	bbox	30 26 29 69
 	frame	data/chars/sterling/walk2.gif
-	bbox	30 22 36 72
+	bbox	34 25 25 71
 	frame	data/chars/sterling/walk3.gif
-	bbox	30 22 36 72
+	bbox	31 26 30 68
 	frame	data/chars/sterling/walk4.gif
-	bbox	30 22 36 72
+	bbox	30 26 29 69
 	frame	data/chars/sterling/walk5.gif
 
 anim attack1
@@ -46,12 +46,12 @@ anim attack1
 	delay	9
 	offset	48 95
 	sound	data/sounds/hit.wav
-	bbox	30 22 36 72
+	bbox	27 26 36 70
 	frame	data/chars/sterling/punch10.gif
-	bbox	30 22 36 72
-	attack	56 28 30 22 6
+	bbox	30 27 35 68
+	attack	60 36 22 13 6
 	frame	data/chars/sterling/punch11.gif
-	bbox	30 22 36 72
+	bbox	30 27 35 68
 	attack	0 0 0 0 0
 	frame	data/chars/sterling/punch12.gif
 
@@ -60,12 +60,12 @@ anim attack2
 	delay	9
 	offset	48 95
 	sound	data/sounds/hit.wav
-	bbox	30 22 36 72
+	bbox	27 26 35 70
 	frame	data/chars/sterling/punch20.gif
-	bbox	30 22 36 72
-	attack	58 28 30 22 8
+	bbox	30 27 36 68
+	attack	61 37 22 12 8
 	frame	data/chars/sterling/punch21.gif
-	bbox	30 22 36 72
+	bbox	29 27 37 68
 	attack	0 0 0 0 0
 	frame	data/chars/sterling/punch22.gif
 
@@ -74,14 +74,14 @@ anim attack3
 	delay	9
 	offset	48 95
 	sound	data/sounds/knockdown.wav
-	bbox	30 22 36 72
+	bbox	12 26 43 70
 	frame	data/chars/sterling/punch30.gif
-	bbox	30 22 36 72
+	bbox	28 26 41 70
 	frame	data/chars/sterling/punch31.gif
-	bbox	30 22 36 72
-	attack	58 26 34 26 12 1
+	bbox	27 28 40 65
+	attack	61 36 22 13 12 1
 	frame	data/chars/sterling/punch32.gif
-	bbox	30 22 36 72
+	bbox	27 28 40 65
 	attack	0 0 0 0 0
 	frame	data/chars/sterling/punch33.gif
 
@@ -89,21 +89,21 @@ anim jump
 	loop	0
 	delay	10
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	46 31 21 61
 	frame	data/chars/sterling/jump0.gif
-	bbox	30 22 36 72
+	bbox	40 6 26 64
 	frame	data/chars/sterling/jump1.gif
-	bbox	30 22 36 72
+	bbox	40 15 26 67
 	frame	data/chars/sterling/jump2.gif
-	bbox	30 22 36 72
+	bbox	37 24 24 70
 	frame	data/chars/sterling/jump3.gif
 
 anim jumpattack
 	loop	0
 	delay	20
 	offset	48 95
-	bbox	30 22 36 72
-	attack	56 30 30 26 8 1
+	bbox	30 27 36 68
+	attack	61 37 22 12 8 1
 	frame	data/chars/sterling/punch21.gif
 
 anim grab
@@ -111,9 +111,9 @@ anim grab
 	delay	10
 	offset	48 95
 	sound	data/sounds/grab.wav
-	bbox	30 22 36 72
+	bbox	41 26 34 70
 	frame	data/chars/sterling/grab0.gif
-	bbox	30 22 36 72
+	bbox	36 27 34 68
 	frame	data/chars/sterling/grab1.gif
 
 anim grabattack
@@ -121,10 +121,10 @@ anim grabattack
 	delay	8
 	offset	48 95
 	sound	data/sounds/hit.wav
-	bbox	30 22 36 72
-	attack	50 28 28 22 5
+	bbox	30 27 35 68
+	attack	60 36 22 13 5
 	frame	data/chars/sterling/punch11.gif
-	bbox	30 22 36 72
+	bbox	27 26 36 70
 	attack	0 0 0 0 0
 	frame	data/chars/sterling/punch10.gif
 
@@ -134,22 +134,22 @@ anim throw
 	offset	48 95
 	throwframe	2
 	sound	data/sounds/knockdown.wav
-	bbox	30 22 36 72
+	bbox	31 26 35 70
 	frame	data/chars/sterling/throw0.gif
-	bbox	30 22 36 72
+	bbox	22 25 35 71
 	frame	data/chars/sterling/throw1.gif
-	bbox	30 22 36 72
+	bbox	34 28 30 67
 	frame	data/chars/sterling/throw2.gif
-	bbox	30 22 36 72
+	bbox	28 26 38 70
 	frame	data/chars/sterling/throw3.gif
 
 anim pain
 	loop	0
 	delay	8
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	26 27 20 69
 	frame	data/chars/sterling/hurt0.gif
-	bbox	30 22 36 72
+	bbox	26 27 20 69
 	frame	data/chars/sterling/hurt1.gif
 
 anim fall
@@ -166,9 +166,9 @@ anim rise
 	loop	0
 	delay	12
 	offset	48 95
-	bbox	30 22 36 72
+	bbox	23 81 69 14
 	frame	data/chars/sterling/knockdown3.gif
-	bbox	30 22 36 72
+	bbox	30 49 45 47
 	frame	data/chars/sterling/knockdown4.gif
 
 anim special
