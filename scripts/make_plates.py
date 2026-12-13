@@ -13,19 +13,32 @@ sys.path.insert(0, os.path.dirname(__file__))
 import bakeoff_lora as B   # reuse the ComfyUI workflow, upload and run helpers
 
 OUT = "assets-src/plates"; os.makedirs(OUT, exist_ok=True)
-STRIP = "assets-src/strips/arcade-south.png"
+STRIP = os.environ.get("PLATE_STRIP", "assets-src/strips/arcade-south.png")   # wo-4: tower-arcade-clean.png
 SEED = 20261211; LORA = ("Style/qpixel-v2-krea2.safetensors", 1.0)
 FEATHER = 48   # 4x px of cross-fade at each join: wide fades double-expose the facades
 G = 4; PW, PH = 1280, 240; TW, STRIDE = 1024, 768
-SCALE = 0.78; GROUND_SRC = 405          # strip row that becomes the facade base (spec facade_ground_line 168)
+SCALE = float(os.environ.get("PLATE_SCALE", 0.78)); GROUND_SRC = int(os.environ.get("PLATE_GROUND", 405))          # strip row that becomes the facade base (spec facade_ground_line 168)
 PROMPT = ("16-bit side-scrolling beat 'em up background, sunlit small-town Ojai California street, "
           "keep the buildings, trees and layout of the source exactly, flat colors, limited palette, pixel art, no people")
 DENOISE = float(os.environ.get("PLATE_DENOISE", 0.42))   # checkpoint 1: 0.62 repainted too loosely, Bobby asked for closer to source
 B.SEED = SEED
 def arg(n, d): return type(d)(sys.argv[sys.argv.index(n) + 1]) if n in sys.argv else d
 
+def sky_fix(im):
+    """wo-4: the new capture has a grey overcast sky the stylizer keeps grey (and the sky key then misses). Flood the
+    low-saturation bright region from the top (rows above 330 only) and paint a blue gradient there."""
+    from scipy import ndimage as ndi
+    a = np.asarray(im, np.float32); mx = a.max(-1); sat = (mx - a.min(-1)) / np.maximum(mx, 1)
+    cand = (sat < 0.2) & (mx > 110); cand[330:] = False
+    loose = (sat < 0.3) & (mx > 70); loose[290:] = False; loose[:, 1000:] = False; cand |= loose   # dark cloud bank on the left
+    lab, _ = ndi.label(ndi.binary_opening(cand, iterations=2)); m = np.isin(lab, np.unique(lab[:3][lab[:3] > 0]))
+    t = np.linspace(0, 1, a.shape[0])[:, None, None]
+    a[m] = np.broadcast_to(np.array([70, 130, 220]) * (1 - t) + np.array([185, 215, 245]) * t, a.shape)[m]
+    return Image.fromarray(a.astype(np.uint8))
+
 def prep():
     x0 = arg("--x0", 3700); s = Image.open(STRIP).convert("RGB")
+    if os.environ.get("PLATE_SKYFIX"): s = sky_fix(s)
     top = GROUND_SRC - 168 / SCALE; box = (x0, int(top), x0 + int(PW / SCALE), int(top + PH / SCALE))
     im = s.crop(box).resize((PW * G, PH * G), Image.LANCZOS); im.save(f"{OUT}/src.png")
     Image.open(f"{OUT}/src.png").resize((PW, PH)).save(f"{OUT}/src_small.png"); print("prep", box)
