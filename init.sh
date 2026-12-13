@@ -35,8 +35,8 @@ else
 fi
 
 # Repo.
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && jq -e 'length==19' feature_list.json >/dev/null; then
-  ok "repo $(git rev-parse --short HEAD 2>/dev/null || echo no-commit), feature_list.json 19 items, $(jq '[.[]|select(.passes)]|length' feature_list.json) passing"
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && jq -e 'length>=19' feature_list.json >/dev/null; then
+  ok "repo $(git rev-parse --short HEAD 2>/dev/null || echo no-commit), feature_list.json $(jq length feature_list.json) items, $(jq '[.[]|select(.passes)]|length' feature_list.json) passing"
 else bad "repo or feature_list.json"; fail=1; fi
 
 if [ "$MODE" = full ]; then

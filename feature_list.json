@@ -215,6 +215,52 @@
     "passes": true
   },
   {
+    "id": "wo-1-sterling",
+    "phase": "1",
+    "description": "Work order 2026-12-13 (Bobby: \"Getting there! The sprites need better consistency, Sterling needs to look 'Sloppier': tshirt under coat, dreadlocks tied back (he is white)\"). Redo Sterling's look: sloppier, with a t-shirt under the coat, dreadlocks tied back, white man, shitty shoes, and consistent across every frame of every animation and with Juniper and the enemies' style. Regenerate with the locked LoRA and pose guides; update the outfit board.",
+    "check": "Per-frame checks from phase 6 still pass (dimensions, palette, silhouette overlap). Add `scripts/check_consistency.py`: per animation, palette-region color of coat, shirt and hair matches the frame-0 reference within a threshold, and head height/bbox varies under a threshold across frames. A fresh-context verifier agent views a contact sheet of all Sterling frames and confirms: t-shirt visible under coat, hair tied back, consistent identity. The in-game web build loads with no console errors.",
+    "depends_on": [
+      "6",
+      "6b"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "wo-2-combos",
+    "phase": "2",
+    "description": "Work order 2026-12-13 (Bobby: \"Characters need attack combos\"). Give Sterling and Juniper real multi-hit attack combos (at least three chained hits, with the third a finisher with knockdown), chained by timing, each with its own animation frames, plus jump attack and a back/dash attack if the engine allows.",
+    "check": "A scripted browser run (Playwright) presses attack repeatedly against an enemy and logs the chain: hit 1, 2, 3 animations play in order and the third knocks the enemy down, for both characters, with no console errors. Entity files show the chain animations (`anim attack1..3`).",
+    "depends_on": [
+      "wo-1-sterling"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "wo-3-hitboxes",
+    "phase": "3",
+    "description": "Work order 2026-12-13 (Bobby: \"hitboxes need better fidelity\"). Make attack and body hitboxes follow the sprites per frame: each attack frame's hitbox matches the visible fist/foot/weapon extent, body boxes match the silhouette, and active frames align with the animation's contact frame, for players, enemies and the Broker.",
+    "check": "`scripts/check_hitboxes.py` computes per frame the sprite's silhouette bbox and compares with the entity's attack/body box: attack box lies within a tolerance of the limb extent on active frames, body box IoU with silhouette above a threshold, and no attack box on non-contact frames. A debug-overlay screenshot set (`checks/hitboxes/`) is reviewed by a fresh-context verifier. The web build runs with no console errors.",
+    "depends_on": [
+      "wo-2-combos"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
+    "id": "wo-4-ojai-plate",
+    "phase": "4",
+    "description": "Work order 2026-12-13 (Bobby: \"The background plate needs to BE Ojai, not just evocative of Ojai\"). Rework the Ojai Avenue plates so they are recognizably the real downtown Ojai (arcade, Spanish Mission Revival bell tower, Libbey Park side, storefronts as they are on the street), by staying much closer to the Street View source in stylization (lower img2img strength, structure-preserving, true facade shapes and signage-free but accurate), keeping the seam, palette and layer checks.",
+    "check": "Phase 5 seam/palette/dimension checks still pass; a side-by-side of source strip vs stylized plate is made; a structural similarity (edge-map overlap) between source and plate is above a threshold the agent calibrates; a fresh-context verifier confirms the landmarks (arcade, bell tower) are recognizable; the level loads and plays to the boss. Final approval goes to Bobby through the Ask Queue as a checkpoint.",
+    "depends_on": [
+      "5",
+      "7"
+    ],
+    "scope": "v1",
+    "passes": false
+  },
+  {
     "id": "phase-11",
     "phase": "11",
     "description": "Stretch streets: El Roblar, Ventura Avenue at Miramonte and Ventura Avenue at Oakview, in that order, each with its boss, through phases 3 to 7, then the level set, flow and deploy updated",
