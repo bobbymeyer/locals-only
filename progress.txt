@@ -299,3 +299,6 @@ No new answered rows (stale answered rows for done items left). init.sh ok, 17/1
 
 == 2026-12-12 session 76 ==
 No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No big model used.
+
+== 2026-12-12 session 77 ==
+No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No big model used.
