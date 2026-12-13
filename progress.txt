@@ -356,3 +356,6 @@ Moved 7 answered/done Open Streets rows from Open to Done (already acted on). 8b
 
 == 2026-12-12 session 95 ==
 No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No big model used.
+
+== 2026-12-12 session 96 ==
+No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No big model used.
