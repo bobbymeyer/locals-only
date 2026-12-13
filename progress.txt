@@ -287,3 +287,6 @@ Usage not re-read; init.sh ok, 17/19 passing (8b waits on Bobby yes, 11 stretch)
 
 == 2026-12-12 session 72 ==
 No new answered rows; 8b still open. Nothing actionable. WAITING written. No big model used.
+
+== 2026-12-12 session 73 ==
+No new answered rows (stale answered rows for done items left). init.sh ok, 17/19. Nothing actionable; 8b waits on Bobby yes. WAITING written. No big model used.
