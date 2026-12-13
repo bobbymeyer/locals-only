@@ -18,9 +18,9 @@ SEED = 20261211; LORA = ("Style/qpixel-v2-krea2.safetensors", 1.0)
 FEATHER = 48   # 4x px of cross-fade at each join: wide fades double-expose the facades
 G = 4; PW, PH = 1280, 240; TW, STRIDE = 1024, 768
 SCALE = 0.78; GROUND_SRC = 405          # strip row that becomes the facade base (spec facade_ground_line 168)
-PROMPT = ("16-bit side-scrolling beat 'em up background, sunlit downtown Ojai California, Spanish revival "
-          "arcade storefronts with arched windows and terracotta tile awnings, flat colors, limited palette, "
-          "pixel art, empty sidewalk and street, no cars, no people")
+PROMPT = ("16-bit side-scrolling beat 'em up background, sunlit small-town Ojai California street, "
+          "keep the buildings, trees and layout of the source exactly, flat colors, limited palette, pixel art, no people")
+DENOISE = float(os.environ.get("PLATE_DENOISE", 0.42))   # checkpoint 1: 0.62 repainted too loosely, Bobby asked for closer to source
 B.SEED = SEED
 def arg(n, d): return type(d)(sys.argv[sys.argv.index(n) + 1]) if n in sys.argv else d
 
@@ -38,7 +38,7 @@ def tiles():
         d = f"{OUT}/tile{i}.png"
         if os.path.exists(d): continue
         name = B.upload(src.crop((x, 0, x + TW, PH * G)), f"plate_tile{i}.png")
-        B.run(B.workflow(name, (TW, PH * G), 0.62, PROMPT, LORA[0], LORA[1])).save(d); print("tile", i, x, flush=True)
+        B.run(B.workflow(name, (TW, PH * G), DENOISE, PROMPT, LORA[0], LORA[1])).save(d); print("tile", i, x, flush=True)
 
 FLOOR_Y = 168 * G; FH = PH * G - FLOOR_Y
 FLOOR_PROMPT = ("16-bit side-scrolling beat 'em up ground, flat straight horizontal bands in side view: sunlit sidewalk "
@@ -114,14 +114,14 @@ def build():
         y, x = stack.pop()
         if y < 0 or y >= PH or x < 0 or x >= PW or seen[y, x] or not ok[y, x]: continue
         seen[y, x] = True; stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
-    mk = Image.fromarray((seen * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    mk = Image.fromarray((seen * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(11)).filter(ImageFilter.MaxFilter(11))
     seen = (np.asarray(mk) > 127) & seen   # opening: drops speckle holes in foliage
     pi[seen] = 0
     def save(a, n):
         im = Image.fromarray(a, "P"); im.putpalette(full.flatten().tolist() + [0] * (768 - 96)); im.save(f"{OUT}/{n}", transparency=0)
     save(pi, "panel.png"); save(bi, "bglayer.png")
     json.dump({"palette": full.tolist(), "joins_x": joins, "tile_xs": [x // G for x in xs], "panel": [PW, PH], "bglayer": [640, PH],
-               "sky_keyed_px": int(seen.sum()), "lora": LORA[0], "seed": SEED, "denoise": 0.62, "prompt": PROMPT},
+               "sky_keyed_px": int(seen.sum()), "lora": LORA[0], "seed": SEED, "denoise": DENOISE, "prompt": PROMPT},
               open(f"{OUT}/plates.json", "w"), indent=1)
     print("built panel", panel.size, "joins", joins, "sky keyed", int(seen.sum()))
 

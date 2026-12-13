@@ -264,3 +264,6 @@ No answered queue rows. init.sh ok (14/19 pass). Phase 7 is the next item but th
 
 == 2026-12-12 session 65 ==
 No answered queue rows (CP1 still open). init.sh ok (14/19 pass). Phase 7 blocked on checkpoint 1; nothing else unblocked. WAITING written.
+
+== 2026-12-12 session 66 ==
+Acted on answered CP1 row ("like the first, tighter to the actual source"). make_plates.py: img2img denoise 0.62 -> 0.42 (PLATE_DENOISE env), prompt no longer says Spanish arcades/no cars, sky-key opening 5 -> 11. Regenerated 7 tiles (old ones kept in assets-src/plates/v1_loose), rebuilt; check_plates ok. Verifier (haiku, fresh) says layout now clearly closer to source, joins clean, floor fine; remaining defects: sky-colour speckle holes in left facade (x~90-200) and garbled arch sign. Not fixed. Queued CP1b (non-blocking). CP1 row moved to Done; phase 7 is now unblocked and is next. Lock released.
