@@ -29,8 +29,14 @@ def sky_fix(im):
     low-saturation bright region from the top (rows above 330 only) and paint a blue gradient there."""
     from scipy import ndimage as ndi
     a = np.asarray(im, np.float32); mx = a.max(-1); sat = (mx - a.min(-1)) / np.maximum(mx, 1)
-    cand = (sat < 0.2) & (mx > 110); cand[330:] = False
-    loose = (sat < 0.3) & (mx > 70); loose[290:] = False; loose[:, 1000:] = False; cand |= loose   # dark cloud bank on the left
+    cand = (sat < 0.2) & (mx > 110); rows = int(os.environ.get("PLATE_SKYROWS", 330)); cand0 = cand.copy(); cand[rows:] = False
+    loose = (sat < 0.3) & (mx > 70); loose[rows - 40:] = False
+    if not os.environ.get("PLATE_SKYROWS"): loose[:, 1000:] = False
+    cand |= loose
+    wide = int(os.environ.get("PLATE_SKYWIDE", 0))   # wo-4: sky rows stay low over the arcade roofs, deeper over the tower section
+    top = int(os.environ.get("PLATE_SKYTOP", 0))   # headroom rows added above the roofs are always sky
+    if top: cand[:top] |= ((sat < 0.25) & (mx > 90))[:top]
+    if wide: cand[rows:480, :wide] = cand0[rows:480, :wide]   # dark cloud bank on the left
     lab, _ = ndi.label(ndi.binary_opening(cand, iterations=2)); m = np.isin(lab, np.unique(lab[:3][lab[:3] > 0]))
     t = np.linspace(0, 1, a.shape[0])[:, None, None]
     a[m] = np.broadcast_to(np.array([70, 130, 220]) * (1 - t) + np.array([185, 215, 245]) * t, a.shape)[m]
