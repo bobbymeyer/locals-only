@@ -94,6 +94,11 @@ def make_art(dst):
         # Light ground, dark text: the engine draws menu and select text dark, so a dark ground hides it (docs/engine-notes.md).
         im = Image.new("P", (320, 240), 1); im.putpalette([0, 0, 0, 235, 225, 190, 20, 20, 40] + [0, 0, 0] * 253)
         ImageDraw.Draw(im).text((160, 40), label, fill=2, font=ImageFont.load_default(size=16), anchor="mm")
+        if n == "select":
+            # the engine draws only the sprite on this screen, so the choice and the keys are baked in (phase 10 verifier finding)
+            dd = ImageDraw.Draw(im); ft = ImageFont.load_default(size=12)
+            dd.text((160, 80), "Pick your tourist:  STERLING  or  JUNIPER", fill=2, font=ft, anchor="mm")
+            dd.text((160, 100), "Left / Right: switch      Enter: pick", fill=2, font=ft, anchor="mm")
         gif(im, s / "bgs" / f"{n}.gif")
     # background: sky gradient (bglayer) and a 640x240 street panel
     sky = new_p((320, 240))
