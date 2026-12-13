@@ -11,6 +11,14 @@ def clean(p):
 def main():
     t, a, out = sys.argv[1:4]; tw = arg("--tower-w", 1450); ax = arg("--arcade-x0", 450); aw = arg("--arcade-w", 1700); dy = arg("--tower-dy", 35); F = 160
     T = clean(t).crop((0, 0, tw, 720)); A = clean(a).crop((ax, 0, ax + aw, 720))
+    asc = arg("--arcade-scale", 1.0)   # arcade was shot closer than the tower; shrink it so both share a scale
+    if asc != 1.0:
+        A = A.resize((int(aw * asc), int(720 * asc)), Image.LANCZOS); h = A.size[1]; aw = A.size[0]
+        ground = arg("--arcade-ground", 560); gy = int(ground * asc); tg = arg("--tower-ground", 500)   # source rows of the kerb
+        canvas = Image.new("RGB", (aw, 720)); off = tg - gy; canvas.paste(A, (0, off)); 
+        if off > 0: canvas.paste(A.crop((0, 0, aw, 1)).resize((aw, off)), (0, 0))
+        if off + h < 720: canvas.paste(A.crop((0, h - 1, aw, h)).resize((aw, 720 - off - h)), (0, off + h))   # extend the road downward
+        A = canvas.crop((0, 0, aw, 720))
     ta = np.asarray(T); ta = np.concatenate([np.repeat(ta[:1], dy, 0), ta[:720 - dy]]); T = Image.fromarray(ta)   # align sidewalk back edge with the arcade strip
     W = tw + aw - F; c = np.zeros((720, W, 3), np.float32)
     c[:, :tw] = np.asarray(T, np.float32); ramp = np.linspace(0, 1, F)[None, :, None]

@@ -388,3 +388,6 @@ wo-4 (answered: capture tower/arcade from other spots). Probes showed the old fr
 
 == 2026-12-13 session 106 ==
 No answered rows; wo-4 ask still open. init.sh ok, 20/23. Nothing actionable. No big model used.
+
+== 2026-12-13 session 107 ==
+wo-4 (answered: recompose, same scale). compose_tower_arcade.py gained --arcade-scale/--arcade-ground/--tower-ground; the arcade (shot closer) is shrunk 0.55 so it matches the bell tower's scale; strip assets-src/strips/tower-arcade2.png (compose from an-tower.png + an-arcade.png, --arcade-x0 0 --arcade-w 3256 --arcade-scale 0.55 --arcade-ground 440 --tower-dy 0). make_plates env: PLATE_SCALE=0.415 GROUND=620 SKYFIX=1 SKYROWS=425 SKYWIDE=1500 SKYTOP=120 DENOISE=0.22. check_plates ok, edge F1 0.904 (threshold 0.854), check_level passes. Previous plates in assets-src/plates/v4_prev. Checkpoint ask queued with images; wo-4 stays passes=false. Needs .tools/venv python. Lock released.
