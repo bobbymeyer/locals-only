@@ -43,7 +43,7 @@ anim walk
 
 anim attack1
 	loop	0
-	delay	6
+	delay	9
 	offset	48 95
 	sound	data/sounds/hit.wav
 	bbox	30 22 36 72
@@ -57,7 +57,7 @@ anim attack1
 
 anim attack2
 	loop	0
-	delay	6
+	delay	9
 	offset	48 95
 	sound	data/sounds/hit.wav
 	bbox	30 22 36 72
@@ -71,7 +71,7 @@ anim attack2
 
 anim attack3
 	loop	0
-	delay	7
+	delay	9
 	offset	48 95
 	sound	data/sounds/knockdown.wav
 	bbox	30 22 36 72

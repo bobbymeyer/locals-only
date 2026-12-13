@@ -107,9 +107,9 @@ def build_fighter(cast, name):
     s = "\n".join(T) + "\n"
     s += anim("idle", f["idle"], 14, F96, BODY, loop=1)
     s += anim("walk", f["walk"], 8, F96, BODY, loop=1)
-    s += anim("attack1", f["punch1"], 6, F96, BODY, {1: "56 28 30 22 6"}, extra=["sound\tdata/sounds/hit.wav"])
-    s += anim("attack2", f["punch2"], 6, F96, BODY, {1: "58 28 30 22 8"}, extra=["sound\tdata/sounds/hit.wav"])
-    s += anim("attack3", f["punch3"], 7, F96, BODY, {2: "58 26 34 26 12 1"}, extra=["sound\tdata/sounds/knockdown.wav"])
+    s += anim("attack1", f["punch1"], 9, F96, BODY, {1: "56 28 30 22 6"}, extra=["sound\tdata/sounds/hit.wav"])
+    s += anim("attack2", f["punch2"], 9, F96, BODY, {1: "58 28 30 22 8"}, extra=["sound\tdata/sounds/hit.wav"])
+    s += anim("attack3", f["punch3"], 9, F96, BODY, {2: "58 26 34 26 12 1"}, extra=["sound\tdata/sounds/knockdown.wav"])
     s += anim("jump", f["jump"], 10, F96, BODY)
     s += anim("jumpattack", [f["punch2"][1]], 20, F96, BODY, {0: "56 30 30 26 8 1"})
     s += anim("grab", f["grab"], 10, F96, BODY, extra=["sound\tdata/sounds/grab.wav"])

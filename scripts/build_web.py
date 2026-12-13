@@ -273,6 +273,60 @@ void main()
 }
 """
 
+COMBO_SET = """# COMBO CHECK BUILD ONLY (wo-2). Never shipped.
+set	Combo
+skipselect	__HERO__
+file	data/levels/combo.txt
+"""
+# One tough Dummy-like Rancher standing next to the hero, so a scripted A-A-A chain can land all three hits.
+COMBO_LEVEL = """bglayer	data/bgs/test/sky.gif	0.5 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
+panel	data/bgs/test/panel.gif
+order	a
+updatescript	data/scripts/combo.c
+music	data/music/ojai.ogg
+spawn1	40 200 0
+
+spawn	Rancher
+health	200
+coords	__RX__ 232
+at	0
+"""
+COMBO_SCRIPT = """// COMBO CHECK BUILD ONLY. Logs the player's and the Rancher's animation id every update frame it changes, and the id constants once.
+void main()
+{
+    int n = getlocalvar("n");
+    if (n == NULL()) { n = 0; }
+    n++;
+    setlocalvar("n", n);
+    if (n == 1)
+    {
+        log("COMBOIDS a1=" + openborconstant("ANI_ATTACK1") + " a2=" + openborconstant("ANI_ATTACK2") + " a3=" + openborconstant("ANI_ATTACK3") + " fall=" + openborconstant("ANI_FALL") + " pain=" + openborconstant("ANI_PAIN") + " idle=" + openborconstant("ANI_IDLE") + " jumpattack=" + openborconstant("ANI_JUMPATTACK") + " back=" + openborconstant("ANI_ATTACKBACKWARD") + "\\n");
+    }
+    int i;
+    for (i = 0; i < openborvariant("ent_max"); i++)
+    {
+        void e = getentity(i);
+        if (getentityproperty(e, "exists"))
+        {
+            int a = getentityproperty(e, "animationid");
+            int h = getentityproperty(e, "health");
+            if (getentityproperty(e, "name") == "Rancher" && (a == openborconstant("ANI_IDLE") || a == openborconstant("ANI_WALK")))
+            {
+                changeentityproperty(e, "position", 70, 232);   // the target stays put while standing; a knockdown still carries it away
+            }
+            void key = "k" + i;
+            void last = getlocalvar(key);
+            void cur = a + "/" + h;
+            if (last != cur)
+            {
+                setlocalvar(key, cur);
+                log("COMBO " + n + " " + getentityproperty(e, "name") + " anim=" + a + " hp=" + h + " x=" + getentityproperty(e, "x") + " z=" + getentityproperty(e, "z") + "\\n");
+            }
+        }
+    }
+}
+"""
+
 OJAI_SET = """# OJAI CHECK BUILD ONLY (phase 7). Never shipped. The real level, an invincible Sterling, a script that logs scroll and entities.
 set	OjaiCheck
 skipselect	Sterling
@@ -323,6 +377,17 @@ def build(debug):
         (stage / "data" / "levels.txt").write_text(ROSTER_SET.replace("__HERO__", os.environ.get("ROSTER_HERO", "Sterling")))
         (stage / "data" / "levels" / "roster.txt").write_text(ROSTER_LEVEL)
         (stage / "data" / "scripts" / "roster.c").write_text(ROSTER_SCRIPT)
+    elif variant == "combo":
+        (stage / "data" / "levels.txt").write_text(COMBO_SET.replace("__HERO__", os.environ.get("ROSTER_HERO", "Sterling")))
+        (stage / "data" / "levels" / "combo.txt").write_text(COMBO_LEVEL.replace("__RX__", os.environ.get("COMBO_RX", "70")))
+        (stage / "data" / "scripts" / "combo.c").write_text(COMBO_SCRIPT)
+        if os.environ.get("COMBO_SED"):
+            a, b = os.environ["COMBO_SED"].split("=>")
+            hp_ = stage / "data" / "chars" / os.environ.get("ROSTER_HERO", "Sterling").lower() / (os.environ.get("ROSTER_HERO", "Sterling").lower() + ".txt")
+            hp_.write_text(hp_.read_text().replace(a, b))
+        # the target stands still and never swings, so the chain is deterministic
+        rc = stage / "data" / "chars" / "rancher" / "rancher.txt"
+        rc.write_text(rc.read_text().replace("anim attack1", "anim follow9").replace("speed\t6", "speed\t6"))
     elif variant == "ojai":
         (stage / "data" / "levels.txt").write_text(OJAI_SET)
         lv = stage / "data" / "levels" / "ojai.txt"
@@ -359,5 +424,5 @@ def build(debug):
     print("built", out)
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose", "roster", "ojai", "full"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--debug", action="store_true"); ap.add_argument("--flow", choices=["win", "lose", "roster", "combo", "ojai", "full"])
     a = ap.parse_args(); build(a.flow or a.debug)

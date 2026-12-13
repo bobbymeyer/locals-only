@@ -235,7 +235,7 @@
       "wo-1-sterling"
     ],
     "scope": "v1",
-    "passes": false
+    "passes": true
   },
   {
     "id": "wo-3-hitboxes",
