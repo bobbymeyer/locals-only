@@ -365,3 +365,8 @@ No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No b
 
 == 2026-12-13 session 98 ==
 Bobby answered 8b first half: repo made public, main pushed, Pages enabled (build_type workflow), pages run green, https://bobbymeyer.github.io/locals-only/ 200. Blog branch not merged and no social posts, per Bobby. 8b stays passes=false until the proxied URL exists. Ask row moved to Done.
+
+== 2026-12-13 session 100 ==
+Work order (Bobby, Dec 13) turned into feature items wo-1-sterling, wo-2-combos, wo-3-hitboxes, wo-4-ojai-plate. init.sh now accepts >=19 items.
+wo-1: Sterling re-prompted (sloppy plaid coat open over graphic tee, baggy jeans, scuffed sneakers, dreadlocks in a tight bun); all 39 frames regenerated, 10 punch frames and 3 others reseeded. scripts/check_consistency.py added (head/torso colour, standing height, bleached-legs band). Checks pass; verifier failed identity 3 rounds (7 frames with white-blown faces/legs: grab, knockdown 1, special, throw 3-4). Ask row added; wo-1 stays passes=false. wo-2/wo-3 wait on it; wo-4 (Ojai plate) is next and does not depend on it.
+Big model lock used for generation, released.
