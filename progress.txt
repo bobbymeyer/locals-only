@@ -317,3 +317,6 @@ No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No b
 
 == 2026-12-12 session 82 ==
 No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No big model used.
+
+== 2026-12-12 session 83 ==
+No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No big model used.
