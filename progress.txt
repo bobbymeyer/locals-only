@@ -284,3 +284,6 @@ Session 70 (cont.): select screen now has baked-in text (both fighter names, Lef
 
 == 2026-12-12 session 71 ==
 Usage not re-read; init.sh ok, 17/19 passing (8b waits on Bobby yes, 11 stretch). Last passing item (phase 10) not re-run since no changes. Outfit keepers answer (suit too formal, t-shirt and shabby shoes) noted in WAITING as a possible post-v1 sprite redo. No big model used. WAITING written.
+
+== 2026-12-12 session 72 ==
+No new answered rows; 8b still open. Nothing actionable. WAITING written. No big model used.
