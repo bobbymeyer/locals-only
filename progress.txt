@@ -362,3 +362,6 @@ No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No b
 
 == 2026-12-12 session 97 ==
 No new answered rows; 8b still open. init.sh ok, 17/19. Nothing actionable. No big model used.
+
+== 2026-12-13 session 98 ==
+Bobby answered 8b first half: repo made public, main pushed, Pages enabled (build_type workflow), pages run green, https://bobbymeyer.github.io/locals-only/ 200. Blog branch not merged and no social posts, per Bobby. 8b stays passes=false until the proxied URL exists. Ask row moved to Done.
