@@ -406,3 +406,6 @@ No answered rows; wo-4 ask still open. init.sh ok, 20/23. Nothing actionable. WA
 
 == 2026-12-13 session 112 ==
 No answered rows; wo-4 ask (scripted arcade) still open. Nothing actionable. No big model used.
+
+== 2026-12-14 session 113 ==
+wo-4 (answered: get more street images, keep what we learned). Captured with the same settings (heading 0, fov 90, 6 m): scripts/route_ojai_north_east.json (59 frames, 337-843 E Ojai Ave, on the avenue) and route_ojai_north_west.json (38 frames; west of Montgomery the pano snap left Ojai Ave for Palomar/Foothill/Matilija side streets, so only the start is usable). Frames in git-ignored assets-src/frames/north-east and north-west. Gotcha: each route takes ~15 min (7 s wait per point incl. skipped duplicates); latitude 34.44792 snaps to side roads west of ~-119.2500. Contact sheets in the vault; ask queued (which stretch). wo-4 stays passes=false. No big model used.
