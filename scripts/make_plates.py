@@ -21,6 +21,7 @@ SCALE = float(os.environ.get("PLATE_SCALE", 0.78)); GROUND_SRC = int(os.environ.
 PROMPT = ("16-bit side-scrolling beat 'em up background, sunlit small-town Ojai California street, "
           "keep the buildings, trees and layout of the source exactly, flat colors, limited palette, pixel art, no people")
 DENOISE = float(os.environ.get("PLATE_DENOISE", 0.42))   # checkpoint 1: 0.62 repainted too loosely, Bobby asked for closer to source
+PROMPT = os.environ.get("PLATE_PROMPT", PROMPT)
 B.SEED = SEED
 def arg(n, d): return type(d)(sys.argv[sys.argv.index(n) + 1]) if n in sys.argv else d
 
