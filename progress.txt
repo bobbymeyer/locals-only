@@ -415,3 +415,6 @@ Work order (Ojai Ave only) -> item wo-5-ojai-only, passes. scripts/set_aside_fra
 
 == 2026-12-14 session 115 ==
 No answered rows, work orders all handled. init.sh ok, 21/24. Nothing actionable. WAITING written. No big model used.
+
+== 2026-12-14 session 116 ==
+wo-4 (answered: whole east run stitched into a longer level). Capture gaps split the east run into 3 continuous segments (assets-src/frames/ne-seg0-2, symlinks; strips assets-src/strips/ne-seg0-2.png via stitch_strip.py --range-m 14: 11695, 3959, 6624 px). Content is weak: seg0 distant facades and parked cars, seg1 gas station/vacant lot with blurred privacy patches, only seg2 (~700-840 E Ojai Ave Mission Revival shopping centre) looks like downtown. Whole run = ~9000 px plate, ~1.5 h of tiles, so stopped and queued a look+pick ask. wo-4 stays passes=false. No big model used.
