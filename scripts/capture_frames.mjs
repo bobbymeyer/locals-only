@@ -23,6 +23,7 @@ for (let i = 0; i < n; i++) {
   const c = u.match(/@([-\d.]+),([-\d.]+)/);
   const title = await page.title();
   if (!pano || seen.has(pano)) { console.log(i, 'skip', pano || 'no pano', title); continue; }
+  if (/^(\d+ )?(.*\b(St|Rd|Dr|Ln|Way|Blvd))( - Google Maps)$|^default|^Ojai, California/.test(title) && !/Ojai Ave|CA-150/.test(title)) { console.log(i, 'skip off Ojai Ave', title); continue; }
   seen.add(pano);
   await page.addStyleTag({ content: 'body *{visibility:hidden!important} canvas{visibility:visible!important}' });
   await page.waitForTimeout(600);

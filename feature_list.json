@@ -271,5 +271,14 @@
     ],
     "scope": "stretch",
     "passes": false
+  },
+  {
+    "id": "wo-5-ojai-only",
+    "phase": "4",
+    "description": "Work order 2026-12-14 (Bobby, via Duet): \"I see Locals Only grabbing streetview screen images. They should only be ojai ave, it is grabbing regular residential streets.\" Street View capture only along Ojai Ave (downtown, arcade and museum blocks). Residential and side-street captures already taken are moved to a set-aside folder (not deleted) and kept out of the plates; the capture script skips off-avenue frames from now on.",
+    "check": "`python3 scripts/check_frames_ojai.py` exits 0: no kept frame manifest lists a non-Ojai-Ave street, assets-src/frames-set-aside holds the moved frames, and no plate script reads the set-aside folder. capture_frames.mjs skips off-avenue titles.",
+    "depends_on": [],
+    "scope": "v1",
+    "passes": true
   }
 ]
