@@ -412,3 +412,6 @@ wo-4 (answered: get more street images, keep what we learned). Captured with the
 
 == 2026-12-14 session 114 ==
 Work order (Ojai Ave only) -> item wo-5-ojai-only, passes. scripts/set_aside_frames.py moved 52 side-street/residential frames (titles not Ojai Ave or CA-150, e.g. Palomar, Foothill, Matilija, Fox, Bryant) to assets-src/frames-set-aside/ (kept, git-ignored); scripts/check_frames_ojai.py verifies; capture_frames.mjs now skips off-avenue titles. Existing plates/strips came only from Ojai Ave/CA-150 frames. wo-4 ask (which stretch) still open. No big model used.
+
+== 2026-12-14 session 115 ==
+No answered rows, work orders all handled. init.sh ok, 21/24. Nothing actionable. WAITING written. No big model used.
