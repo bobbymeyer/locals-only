@@ -3,7 +3,7 @@
 (assets-src/plates_sc, built by make_plates.py with PLATE_OUT/PLATE_PW) into one level panel, requantized to ONE
 31-colour palette shared with the bglayer. Writes assets-src/plates/panel.png, bglayer.png, plates.json (joins_x
 include the arcade|shopping seam) and assets-src/plates/src_small.png (both sources side by side, for the similarity check).
-Usage: .tools/venv/bin/python scripts/join_plates.py [--blend N]"""
+Usage (final: --pier 1172 --blend 0): .tools/venv/bin/python scripts/join_plates.py [--blend N]"""
 import json, sys
 import numpy as np
 from PIL import Image
@@ -18,6 +18,11 @@ bg_rgb, _ = load(f"{A}/bglayer.png", ma)
 sky = np.array([100, 160, 230], np.float32)
 ra[ka] = sky; rb[kb] = sky
 ra[:, -4:] = ra[:, -5:-4]; ka[:, -4:] = ka[:, -5:-4]   # the sky-key opening leaves the last columns unkeyed
+PIER = int(sys.argv[sys.argv.index("--pier") + 1]) if "--pier" in sys.argv else 0   # last clean arcade column; beyond it the old photo ghost is replaced by a plain plaster end wall
+if PIER:
+    for x in range(PIER, ra.shape[1] - 2):
+        ra[:166, x] = ra[:166, PIER - 6]; ka[:166, x] = ka[:166, PIER - 6]
+    ra[:166, -3:] = ra[:166, PIER - 6][:, None, :] * 0.72; ka[:166, -3:] = ka[:166, PIER - 6][:, None]   # shaded end edge of the wall
 wa = ra.shape[1]; rgb = np.concatenate([ra, rb], 1); key = np.concatenate([ka, kb], 1)
 if BLEND:   # optional short cross-fade across the seam (ramps the two panels over BLEND px each side)
     t = (np.arange(2 * BLEND) + 0.5) / (2 * BLEND); lo = wa - BLEND
