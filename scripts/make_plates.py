@@ -44,6 +44,8 @@ def sky_fix(im):
     return Image.fromarray(a.astype(np.uint8))
 
 def prep():
+    if os.environ.get("PLATE_PASS2"):   # wo-4: second pass starts from pass 1's blended 5120x960 output, not the photo strip
+        Image.open(f"{OUT}/pass1_base.png").convert("RGB").save(f"{OUT}/src.png"); print("prep pass2 from pass1_base"); return
     x0 = arg("--x0", 3700); s = Image.open(STRIP).convert("RGB")
     if os.environ.get("PLATE_SKYFIX"): s = sky_fix(s)
     top = GROUND_SRC - 168 / SCALE; box = (x0, int(top), x0 + int(PW / SCALE), int(top + PH / SCALE))
@@ -114,6 +116,7 @@ def build():
         fa[:, x:x + TW] += t * wt; fw[:, x:x + TW] += wt
     base[FLOOR_Y:] = fa / np.maximum(fw, 1e-6)
     big = Image.fromarray(base.astype(np.uint8))
+    if os.environ.get("PLATE_BASESAVE"): big.save(f"{OUT}/pass1_base.png")
     panel = big.resize((PW, PH), Image.BOX)
     bgim = Image.open(f"{OUT}/bg_gen.png").convert("RGB").resize((640, PH), Image.BOX)
     # shared palette from both layers, index 0 reserved (transparent)
