@@ -115,6 +115,8 @@ def build():
             o = xs[i - 1] + TW - x; m = (o - FEATHER) // 2; wt[0, :m, 0] = 0; wt[0, m:m + FEATHER, 0] = (np.arange(FEATHER) + 0.5) / FEATHER
         fa[:, x:x + TW] += t * wt; fw[:, x:x + TW] += wt
     base[FLOOR_Y:] = fa / np.maximum(fw, 1e-6)
+    if os.environ.get("PLATE_BASEFILE"):   # wo-4: scripted structure pass replaces everything above the floor
+        base[:FLOOR_Y] = np.asarray(Image.open(os.environ["PLATE_BASEFILE"]).convert("RGB"), np.float32)[:FLOOR_Y]
     big = Image.fromarray(base.astype(np.uint8))
     if os.environ.get("PLATE_BASESAVE"): big.save(f"{OUT}/pass1_base.png")
     panel = big.resize((PW, PH), Image.BOX)
