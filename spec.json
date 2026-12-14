@@ -38,8 +38,8 @@
     "why": "Plate height 240 over figure height 72. Facades are 168 px tall above the ground line, 2.33 figure heights, which reads as a one- to two-storey Ojai arcade-front building next to the fighters. Plates are scaled to match this."
   },
   "level_length": {
-    "value": {"screens_of_street": 3, "boss_screen": 1, "panel_width_px": 1280},
-    "why": "Roadmap: three screens of street then a boss. 4 x 320 = 1280."
+    "value": {"screens_of_street": 8, "boss_screen": 1, "panel_width_px": 2880},
+    "why": "Bobby 2026-12-14 (wo-4): the level is the arcade blocks (4 screens, 1280 px) plus the Westridge shopping-centre stretch (5 screens, 1600 px), then the boss. 9 x 320 = 2880."
   },
   "plate_generation": {
     "value": {"final_grid_factor": "set by bake-off LoRA grid (phase 4b)", "tile_size_px": "1024 to 2048 per side, brought down by nearest neighbor"},

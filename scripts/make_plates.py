@@ -12,11 +12,11 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(__file__))
 import bakeoff_lora as B   # reuse the ComfyUI workflow, upload and run helpers
 
-OUT = "assets-src/plates"; os.makedirs(OUT, exist_ok=True)
+OUT = os.environ.get("PLATE_OUT", "assets-src/plates"); os.makedirs(OUT, exist_ok=True)
 STRIP = os.environ.get("PLATE_STRIP", "assets-src/strips/arcade-south.png")   # wo-4: tower-arcade-clean.png
 SEED = 20261211; LORA = ("Style/qpixel-v2-krea2.safetensors", 1.0)
 FEATHER = 48   # 4x px of cross-fade at each join: wide fades double-expose the facades
-G = 4; PW, PH = 1280, 240; TW, STRIDE = 1024, 768
+G = 4; PW, PH = int(os.environ.get("PLATE_PW", 1280)), 240; TW, STRIDE = 1024, 768   # wo-4: PLATE_PW/PLATE_OUT build the second panel
 SCALE = float(os.environ.get("PLATE_SCALE", 0.78)); GROUND_SRC = int(os.environ.get("PLATE_GROUND", 405))          # strip row that becomes the facade base (spec facade_ground_line 168)
 PROMPT = ("16-bit side-scrolling beat 'em up background, sunlit small-town Ojai California street, "
           "keep the buildings, trees and layout of the source exactly, flat colors, limited palette, pixel art, no people")
@@ -34,6 +34,8 @@ def sky_fix(im):
     loose = (sat < 0.3) & (mx > 70); loose[rows - 40:] = False
     if not os.environ.get("PLATE_SKYROWS"): loose[:, 1000:] = False
     cand |= loose
+    if os.environ.get("PLATE_SKYYELLOW"):   # wo-4: seg2 has a yellow-green glow sky; take bright, warm-or-grey pixels above the skyline
+        yl = (mx > 150) & (sat < 0.65) & (a[..., 2] <= a[..., 1] + 25); yl[int(os.environ["PLATE_SKYYELLOW"]):] = False; cand |= yl
     wide = int(os.environ.get("PLATE_SKYWIDE", 0))   # wo-4: sky rows stay low over the arcade roofs, deeper over the tower section
     top = int(os.environ.get("PLATE_SKYTOP", 0))   # headroom rows added above the roofs are always sky
     if top: cand[:top] |= ((sat < 0.25) & (mx > 90))[:top]
@@ -97,6 +99,7 @@ def bg():
          "mountain ridge (Topa Topa mountains, Ojai), flat colors, limited palette, pixel art, no buildings, no trees")
     B.run(B.workflow(name, (1280, 480), 0.7, p, LORA[0], LORA[1])).save(d); print("bg done")
 
+BGDIR = os.environ.get("PLATE_BGDIR", OUT)
 def build():
     xs = tile_xs(); W = PW * G; acc = np.zeros((PH * G, W, 3), np.float32); ws = np.zeros((1, W, 1), np.float32)
     ov = TW - STRIDE; joins = []
@@ -120,7 +123,7 @@ def build():
     big = Image.fromarray(base.astype(np.uint8))
     if os.environ.get("PLATE_BASESAVE"): big.save(f"{OUT}/pass1_base.png")
     panel = big.resize((PW, PH), Image.BOX)
-    bgim = Image.open(f"{OUT}/bg_gen.png").convert("RGB").resize((640, PH), Image.BOX)
+    bgim = Image.open(f"{BGDIR}/bg_gen.png").convert("RGB").resize((640, PH), Image.BOX)
     # shared palette from both layers, index 0 reserved (transparent)
     both = Image.new("RGB", (PW + 640, PH)); both.paste(panel, (0, 0)); both.paste(bgim, (PW, 0))
     q = both.quantize(colors=31, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)

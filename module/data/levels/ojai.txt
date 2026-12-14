@@ -1,4 +1,4 @@
-# Ojai Avenue: three screens of street, then the Broker. Panel 1280 wide, so the camera scrolls 960 px.
+# Ojai Avenue: the museum and arcade blocks (screens 1-3), then the Westridge shopping-centre stretch (screens 4-8), then the Broker. Panel 2880 wide, so the camera scrolls 2560 px.
 # Lane band comes from `z 168 224` in levels.txt (the plates keep the flat floor in rows 168-240).
 bglayer	data/bgs/ojai/bglayer.gif	0.25 0 0 0 0 0 -1 1 0 0 0 0 0 0 1 0 0
 panel	data/bgs/ojai/panel.gif
@@ -50,10 +50,83 @@ spawn	Rancher
 coords	1080 210
 at	680
 
-# Boss screen: the camera stops at 960. The Broker walks in; the level ends when he is down.
+# Screens 4-8: the shopping-centre stretch, each wave keyed to scroll position.
+spawn	Rancher
+coords	1240 200
+at	880
+
+spawn	Surfer
+coords	1260 180
+at	880
+
+spawn	Runner
+coords	1360 200
+at	1000
+
+spawn	Runner
+coords	1380 180
+at	1000
+
+spawn	Surfer
+coords	1560 190
+at	1200
+
+spawn	Rancher
+coords	1580 210
+at	1200
+
+spawn	Rancher
+coords	1760 195
+at	1400
+
+spawn	Surfer
+coords	1780 175
+at	1400
+
+spawn	Runner
+coords	1800 205
+at	1400
+
+spawn	Surfer
+coords	1960 200
+at	1600
+
+spawn	Runner
+coords	1980 185
+at	1600
+
+spawn	Rancher
+coords	2160 190
+at	1800
+
+spawn	Surfer
+coords	2180 210
+at	1800
+
+spawn	Runner
+coords	2360 180
+at	2000
+
+spawn	Runner
+coords	2380 205
+at	2000
+
+spawn	Rancher
+coords	2400 195
+at	2000
+
+spawn	Surfer
+coords	2560 200
+at	2200
+
+spawn	Rancher
+coords	2580 185
+at	2200
+
+# Boss screen: the camera stops at 2560. The Broker walks in; the level ends when he is down.
 wait
 music	data/music/boss.ogg
 spawn	Broker
 boss	1
-coords	1200 200
-at	800
+coords	2800 200
+at	2300
