@@ -71,5 +71,6 @@ def save(a, n):
 save(pi, "panel.png"); save(bi, "bglayer.png")
 src = Image.new("RGB", (W, H)); src.paste(Image.open(f"{A}/src_small.png").convert("RGB"), (0, 0)); src.paste(Image.open(f"{B}/src_small.png").convert("RGB"), (wa + SHIFT, 0)); src.save(f"{D}/src_small.png")
 joins = list(ma["joins_x"]) + ([] if GAP and GAP[0] < wa < GAP[1] else [wa]) + [x + wa + SHIFT for x in mb["joins_x"]]
-meta = dict(ma); meta.update({"palette": full.tolist(), "joins_x": joins, "panel": [W, H], "arcade_panel_px": wa, "shopping_panel_px": W - wa})
+meta = dict(ma); meta.update({"palette": full.tolist(), "joins_x": joins, "panel": [W, H], "arcade_panel_px": wa, "shopping_panel_px": W - wa,
+             "invented_x": [[PIER, GAP[1] + 3 if GAP else wa]] if PIER else ([list(GAP)] if GAP else [])})   # columns with no street-view source (end wall, cross street); the similarity check skips them (Bobby, 2026-12-14)
 json.dump(meta, open(f"{D}/plates.json", "w"), indent=1); print("joined", W, "x", H, "joins", joins)
