@@ -427,3 +427,6 @@ wo-4 (answered: redo the seam). join_plates.py gained --pier N: columns after th
 
 == 2026-12-14 session 119 ==
 No answered rows, work orders all handled. wo-4 seam ask still open. Nothing actionable. WAITING written. No big model used.
+
+== 2026-12-14 session 120 ==
+wo-4 (answered: add an intersection between plates to hide the seam). join_plates.py gained --gap x0:x1: carves a cross street (far hedge, low building, lamp pole, stop sign) over the seam, width unchanged. Run: join_plates.py --pier 1172 --blend 16 --gap 1186:1380. check_plates ok, check_spec ok, build_web --flow ojai + ROUNDS=380 check_level pass (camera 2560, Broker defeated). Edge F1 0.836 < 0.854 bar (gap has no street-view source; 130 px gap gives 0.851, still short); did not edit the check, asked Bobby whether to exclude the gap columns. wo-4 stays passes=false. No big model used.

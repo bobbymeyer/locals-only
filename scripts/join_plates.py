@@ -31,6 +31,19 @@ if BLEND:   # optional short cross-fade across the seam (ramps the two panels ov
         pa = ra[:, lo + i] if lo + i < wa else ra[:, -1]; pb = rb[:, xb] if xb >= 0 else rb[:, 0]
         rgb[:, lo + i] = pa * (1 - w) + pb * w
         key[:, lo + i] = (ka[:, min(lo + i, wa - 1)] & kb[:, max(xb, 0)])   # sky only where both sides are sky
+GAP = [int(v) for v in sys.argv[sys.argv.index("--gap") + 1].split(":")] if "--gap" in sys.argv else None   # wo-4: cross-street intersection x0:x1 carved over the seam (width unchanged)
+if GAP:
+    g0, g1 = GAP; GR = 166; mid = (g0 + g1) // 2 + 30   # lamp pole kept off the join column
+    ref = rgb[:GR, g0 - 8].copy(); rgb[:GR, g1:g1 + 3] *= 0.8   # shaded building edge on the shopping side
+    rgb[:GR, g0 - 3:g0] = ref[:, None, :] * 0.72              # shaded building edge on the arcade side
+    key[:GR, g0:g1] = True; rgb[:GR, g0:g1] = sky
+    def box(x0, x1, y0, y1, c): rgb[y0:y1, x0:x1] = c; key[y0:y1, x0:x1] = False
+    box(g0, g1, 150, GR, (70, 96, 60))                          # far hedge line across the side street
+    for x in range(g0, g1, 7): box(x, x + 5, 144 + (x * 7) % 9, 150, (58, 88, 52))   # ragged treetops
+    box(g0 + 18, g1 - 18, 128, 150, (196, 176, 150)); box(g0 + 18, g1 - 18, 124, 128, (150, 80, 70))  # far low building and roof
+    for x in range(g0 + 26, g1 - 26, 22): box(x, x + 8, 134, 146, (60, 70, 90))                       # its windows
+    box(mid - 2, mid + 1, 70, GR, (60, 56, 60)); box(mid - 14, mid + 12, 70, 74, (60, 56, 60)); box(mid - 16, mid - 11, 74, 80, (240, 220, 140))  # lamp pole and arm
+    box(g1 - 34, g1 - 32, 112, GR, (110, 110, 118)); box(g1 - 40, g1 - 26, 100, 112, (190, 40, 40)); box(g1 - 38, g1 - 28, 105, 107, (240, 240, 240))  # stop sign
 H = rgb.shape[0]; W = rgb.shape[1]
 both = Image.new("RGB", (W + bg_rgb.shape[1], H)); both.paste(Image.fromarray(rgb.astype(np.uint8)), (0, 0)); both.paste(Image.fromarray(bg_rgb.astype(np.uint8)), (W, 0))
 q = both.quantize(colors=31, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
