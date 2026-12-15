@@ -23,6 +23,9 @@ if PIER:
     for x in range(PIER, ra.shape[1] - 2):
         ra[:166, x] = ra[:166, PIER - 6]; ka[:166, x] = ka[:166, PIER - 6]
     ra[:166, -3:] = ra[:166, PIER - 6][:, None, :] * 0.72; ka[:166, -3:] = ka[:166, PIER - 6][:, None]   # shaded end edge of the wall
+SHIFT = int(sys.argv[sys.argv.index("--shift") + 1]) if "--shift" in sys.argv else 0   # wo-4: slide the shopping panel right by SHIFT px (its far east end is cropped) so the gap does not eat the market
+if SHIFT:
+    rb = np.concatenate([np.repeat(rb[:, :1], SHIFT, 1), rb[:, :-SHIFT]], 1); kb = np.concatenate([np.repeat(kb[:, :1], SHIFT, 1), kb[:, :-SHIFT]], 1)
 wa = ra.shape[1]; rgb = np.concatenate([ra, rb], 1); key = np.concatenate([ka, kb], 1)
 if BLEND:   # optional short cross-fade across the seam (ramps the two panels over BLEND px each side)
     t = (np.arange(2 * BLEND) + 0.5) / (2 * BLEND); lo = wa - BLEND
@@ -38,11 +41,20 @@ if GAP:
     rgb[:GR, g0 - 3:g0] = ref[:, None, :] * 0.72              # shaded building edge on the arcade side
     key[:GR, g0:g1] = True; rgb[:GR, g0:g1] = sky
     def box(x0, x1, y0, y1, c): rgb[y0:y1, x0:x1] = c; key[y0:y1, x0:x1] = False
-    box(g0, g1, 150, GR, (70, 96, 60))                          # far hedge line across the side street
-    for x in range(g0, g1, 7): box(x, x + 5, 144 + (x * 7) % 9, 150, (58, 88, 52))   # ragged treetops
-    box(g0 + 18, g1 - 18, 128, 150, (196, 176, 150)); box(g0 + 18, g1 - 18, 124, 128, (150, 80, 70))  # far low building and roof
-    for x in range(g0 + 26, g1 - 26, 22): box(x, x + 8, 134, 146, (60, 70, 90))                       # its windows
-    box(mid - 2, mid + 1, 70, GR, (60, 56, 60)); box(mid - 14, mid + 12, 70, 74, (60, 56, 60)); box(mid - 16, mid - 11, 74, 80, (240, 220, 140))  # lamp pole and arm
+    SW1 = int(sys.argv[sys.argv.index("--sw1") + 1]) if "--sw1" in sys.argv else 205   # last sidewalk row before the curb
+    box(g0, g1, 146, GR, (96, 100, 96))                          # far side of the cross street: low wall
+    for x in range(g0, g1, 7): box(x, x + 5, 140 + (x * 7) % 9, 146, (58, 88, 52))   # ragged treetops behind it
+    box(g0 + 40, g1 - 40, 132, 146, (196, 176, 150)); box(g0 + 40, g1 - 40, 128, 132, (150, 80, 70))  # far low building and roof
+    for x in range(g0 + 48, g1 - 48, 22): box(x, x + 8, 136, 144, (60, 70, 90))
+    cx = (g0 + g1) // 2
+    for y in range(146, GR):                                      # the cross street itself, narrowing toward the far end
+        hw = int((g1 - g0) / 2 * (0.25 + 0.75 * (y - 146) / (GR - 146))); box(cx - hw, cx + hw, y, y + 1, (74, 74, 82))
+    for y in range(GR, SW1):                                      # asphalt crossing the walkway
+        t = (y - GR) / (SW1 - GR); box(g0, g1, y, y + 1, (70 + int(8 * t), 70 + int(8 * t), 78 + int(8 * t)))
+    box(g0, g1, GR, GR + 2, (160, 160, 150)); box(g0, g1, SW1 - 2, SW1, (160, 160, 150))   # curb lines
+    for x in range(g0 + 12, g1 - 12, 18): box(x, x + 9, GR + 6, SW1 - 6, (232, 232, 224))   # zebra crossing bars
+    for y in range(150, GR, 6): box(cx - 1, cx + 1, y, y + 3, (220, 190, 70))                  # centre line receding up the side street
+    box(g0 + 8, g0 + 11, 70, GR, (60, 56, 60)); box(g0 + 8, g0 + 34, 70, 74, (60, 56, 60)); box(g0 + 32, g0 + 37, 74, 80, (240, 220, 140))  # lamp pole and arm
     box(g1 - 34, g1 - 32, 112, GR, (110, 110, 118)); box(g1 - 40, g1 - 26, 100, 112, (190, 40, 40)); box(g1 - 38, g1 - 28, 105, 107, (240, 240, 240))  # stop sign
 H = rgb.shape[0]; W = rgb.shape[1]
 both = Image.new("RGB", (W + bg_rgb.shape[1], H)); both.paste(Image.fromarray(rgb.astype(np.uint8)), (0, 0)); both.paste(Image.fromarray(bg_rgb.astype(np.uint8)), (W, 0))
@@ -57,7 +69,7 @@ pi, bi = idx(rgb), idx(bg_rgb); pi[key] = 0
 def save(a, n):
     im = Image.fromarray(a, "P"); im.putpalette(full.flatten().tolist() + [0] * (768 - 96)); im.save(f"{D}/{n}", transparency=0)
 save(pi, "panel.png"); save(bi, "bglayer.png")
-src = Image.new("RGB", (W, H)); src.paste(Image.open(f"{A}/src_small.png").convert("RGB"), (0, 0)); src.paste(Image.open(f"{B}/src_small.png").convert("RGB"), (wa, 0)); src.save(f"{D}/src_small.png")
-joins = list(ma["joins_x"]) + [wa] + [x + wa for x in mb["joins_x"]]
+src = Image.new("RGB", (W, H)); src.paste(Image.open(f"{A}/src_small.png").convert("RGB"), (0, 0)); src.paste(Image.open(f"{B}/src_small.png").convert("RGB"), (wa + SHIFT, 0)); src.save(f"{D}/src_small.png")
+joins = list(ma["joins_x"]) + ([] if GAP and GAP[0] < wa < GAP[1] else [wa]) + [x + wa + SHIFT for x in mb["joins_x"]]
 meta = dict(ma); meta.update({"palette": full.tolist(), "joins_x": joins, "panel": [W, H], "arcade_panel_px": wa, "shopping_panel_px": W - wa})
 json.dump(meta, open(f"{D}/plates.json", "w"), indent=1); print("joined", W, "x", H, "joins", joins)
